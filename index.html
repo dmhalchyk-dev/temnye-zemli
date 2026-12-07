@@ -75,7 +75,14 @@ svg .wlf :is(path,ellipse,rect,circle):not([stroke]){stroke:none!important}
 @keyframes a1{50%{transform:rotate(-5deg)}}@keyframes a2{50%{transform:rotate(-7deg)}}@keyframes a3{50%{transform:rotate(4deg)}}
 @keyframes cp{50%{transform:rotate(3deg)}}@keyframes tl{50%{transform:rotate(-9deg)}}
 .glw{animation:pu 1.8s ease-in-out infinite}@keyframes pu{50%{opacity:.3}}
-.rig.leg{filter:drop-shadow(0 0 5px var(--aura));animation:au 2.2s ease-in-out infinite}@keyframes au{50%{filter:drop-shadow(0 0 12px var(--aura))}}
+/* v0.12: свечение легенды — статичная тень на фигуре и пульсирующий слой позади (анимация только прозрачности, без пересчёта фильтра) */
+.rig.leg{filter:drop-shadow(0 0 6px var(--aura))}@keyframes au{50%{filter:drop-shadow(0 0 12px var(--aura))}}
+.lgau{position:absolute;left:8%;right:8%;top:4%;bottom:0;border-radius:50%;background:radial-gradient(closest-side,var(--aura),transparent);opacity:.18;z-index:0;pointer-events:none;animation:lgau 2.2s ease-in-out infinite;will-change:opacity}.lgau~svg.rig{position:relative;z-index:1}@keyframes lgau{50%{opacity:.5}}
+html.rm .lgau{animation:none}
+/* таблица арены */
+.ltr{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #6b4f2e44;font-size:14.5px}.ltr.me{background:#e8b04a1c;border-radius:6px}.lp{width:22px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}.lr{font-weight:700;color:#f3d9a4;font-variant-numeric:tabular-nums}
+.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5a4a3a;flex:none;vertical-align:middle}.ldot.on{background:#7fd85a;box-shadow:0 0 6px #7fd85a}
+.fdr{font-size:14px;padding:4px 0;border-bottom:1px solid #6b4f2e33}
 .still *{animation:none!important}
 .lgx circle{filter:drop-shadow(0 0 3px var(--lc));animation:lgs 1.9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes lgs{0%,100%{opacity:0;transform:translateY(4px) scale(.5)}40%{opacity:1}70%{opacity:.6;transform:translateY(-8px) scale(1.1)}}
 .lge{animation:lge 1.6s ease-in-out infinite}@keyframes lge{50%{opacity:.25}}
@@ -892,7 +899,7 @@ function wolf(o){const id=++uid,c=o.c,c2=o.c2,cl2=o.cl,k=o.k||1;
  </g>`}
 function fig(lk,opt){opt=opt||{};const ZY=lk.sh==='wolf'?ZYW:ZYH;
  const zs=opt.zk?Z.map(z=>`<rect class="zone${opt.sel===z?' on':''}${opt.thr===z?' thr':''}" data-${opt.zk}="${z}" x="6" y="${ZY[z][0]}" width="${lk.sh==='wolf'?164:148}" height="${ZY[z][1]-ZY[z][0]}" rx="10"><title>${ZN[z]}</title></rect>`).join(''):'';
- return `<svg viewBox="0 0 ${lk.sh==='wolf'?176:160} 240" class="rig ${opt.cls||''}${lk.aura?' leg':''}" ${lk.aura?`style="--aura:${lk.aura}"`:''} role="img" aria-label="Персонаж"><g ${opt.mir?`transform="translate(${lk.sh==='wolf'?176:160} 0) scale(-1 1)"`:''}>${lk.sh==='wolf'?wolf(lk):hum({...lk})}</g>${zs}</svg>`}
+ return `${lk.aura&&!opt.still?`<i class="lgau" style="--aura:${lk.aura}"></i>`:''}<svg viewBox="0 0 ${lk.sh==='wolf'?176:160} 240" class="rig ${opt.cls||''}${lk.aura?' leg':''}" ${lk.aura?`style="--aura:${lk.aura}"`:''} role="img" aria-label="Персонаж"><g ${opt.mir?`transform="translate(${lk.sh==='wolf'?176:160} 0) scale(-1 1)"`:''}>${lk.sh==='wolf'?wolf(lk):hum({...lk})}</g>${zs}</svg>`}
 function heroLook(eq){const it=s=>eq[s]?I[eq[s]]:null,L=eqItems(eq).find(i=>i.L);
  const wl=(it('w')||I.nw0).lk,wu=upL(eq.w);
  return {skin:'#efc4a0',skinD:'#c08a63',hair:'#6a3c20',beard:1,eye:'#3a5a7a',body:(it('b')||I.rag).lk,pants:'#3a3326',boots:it('f')?it('f').lk:null,helm:it('h')?it('h').lk:null,w:wu>=7&&!wl.g?{...wl,g:wu>=10?'#ff8a3a':'#ffd36a'}:wl,off:it('o')?it('o').lk:null,amu:it('a')?it('a').lk:null,aura:L?(L.lk.g||'#b06bff'):null}}
@@ -911,7 +918,9 @@ function itemIcon(it){const id=++uid,lk=it.lk,o={skin:'#d9b08c',skinD:'#a8795a',
 
 /* ================= ПЕЙЗАЖИ ================= */
 let sd=1;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
-function scene(id,al){sd=id.length*977+13;const g=`sg${id}${++uid}`;
+// сцены детерминированы — строим один раз и переиспользуем (меньше работы при каждой перерисовке)
+const SCN={};function scene(id,al){const k=id+'|'+(al||'');return SCN[k]||(SCN[k]=scene0(id,al))}
+function scene0(id,al){sd=id.length*977+13;const g=`sg${id}${++uid}`;
  const P={sunk:['#03141a','#0e3a44','#9fffe8','#0a2a30','#061a1e'],city:['#2a2245','#c8734a','#e8a868','#1a1426','#2a2030'],forest:['#0e1c28','#2c4a4e','#cfe8ff','#16241a','#0d150f'],mine:['#120f0d','#3a2c20','#ffb060','#2a221a','#16110c'],swamp:['#152420','#4a5a3c','#d8ffb0','#1c2a20','#0e1610'],arena:['#1a2440','#c8784a','#ffd890','#5a4630','#3a2c1e'],grave:['#141726','#3a4258','#dfe6ff','#1c1e26','#101116'],frost:['#1c2e4a','#8aa8cc','#ffffff','#dfe8f2','#9fb4c8'],abyss:['#14060f','#4a0e2a','#ff5a3a','#1a0a10','#08030a'],ruins:['#141a2e','#4a5476','#e8eeff','#262836','#14151d'],citadel:['#1a0d16','#6a2232','#ff8a5a','#1e1014','#0e080a'],wastes:['#2a0e08','#8a3a14','#ffb050','#2a1410','#140806'],spire:['#070a24','#2e2462','#eef0ff','#1a1a3a','#0a0a1e']}[id];
  let s=`<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[1]}"/></linearGradient><linearGradient id="${g}gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[3]}"/><stop offset="1" stop-color="${P[4]}"/></linearGradient><radialGradient id="${g}gl"><stop offset="0" stop-color="${P[2]}" stop-opacity=".55"/><stop offset="1" stop-color="${P[2]}" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="url(#${g})"/>`;
  const mx=id==='city'?300:id==='mine'?200:id==='frost'?90:id==='arena'?200:310,my=id==='city'?150:id==='mine'?110:70;
@@ -1035,19 +1044,49 @@ const canSell=k=>{const i=I[k];return i&&!i.L&&!i.q&&i.cu>0&&!Object.values(S.eq
 /* ---------- арена ---------- */
 const rank=r=>RANKS.reduce((a,[v,n])=>r>=v?n:a,'');
 const nextRank=r=>RANKS.find(([v])=>v>r);
-function mkBot(lv){const cls=pick(['berserk','rogue','guard']),tmax=Math.max(1,TL.reduce((a,l,t)=>lv>=l?t:a,0)),tier=()=>cl(tmax-(Math.random()<.45?1:0),1,5);
+function mkBot(lv,cls0){const cls=cls0||pick(['berserk','rogue','guard']),tmax=Math.max(1,TL.reduce((a,l,t)=>lv>=l?t:a,0)),tier=()=>cl(tmax-(Math.random()<.45?1:0),1,5);
  const eq={w:cls+'w'+tier(),o:cls==='berserk'?null:cls+'o'+tier(),h:cls+'h'+tier(),b:cls+'b'+tier(),f:cls+'f'+tier(),a:lv>=7&&Math.random()<.5?{berserk:'a3b',rogue:'a3r',guard:'a3'}[cls]:lv>=4&&Math.random()<.6?{berserk:'a2',rogue:'aRs',guard:'aGs'}[cls]:null};
  const H={lv,str:5,agi:5,acc:5,vit:5,eq,tal:[],perm:{},up:{}},fav={berserk:['str','vit'],rogue:['agi','acc'],guard:['vit','acc']}[cls];
  for(let i=0;i<3*(lv-1);i++)H[Math.random()<.7?pick(fav):pick(['str','agi','acc','vit'])]++;
  const s0=S;S=H;let p,fx,lk;try{p=pst(eq);fx=fxSum(eq);lk=heroLook(eq)}finally{S=s0}
  lk.skin=pick(['#efc4a0','#d9a27a','#c48a62','#f2d0b4']);lk.skinD=shade(lk.skin,-.22);lk.hair=pick(['#6a3c20','#1f1a17','#c9a46a','#8a3b1c','#e4e0d8']);lk.beard=Math.random()<.5;lk.eye=pick(['#3a5a7a','#3a6a3a','#4a3a2a']);
  return {bot:1,n:pick(BOTN),lv,cls,r:CL[cls].r,hp:p.hp,mn:p.mn,mx:p.mx,ar:p.ar,uv:p.uv,acc:p.acc,kr:p.kr,akr:p.akr,bl:p.bl,cm:p.cm,cp:p.cp,uvc:p.uvc,pen:p.pen,lk,fx:Object.keys(fx).length?fx:null,rt:Math.max(0,S.ar.r+R(-90,90)),xp:R0(lv*lv*5+10),cu:[lv*lv*15,lv*lv*28],dc:0}}
-function arenaOpp(){if(!S.ar.opp||S.ar.opp.length!==3)S.ar.opp=[0,1,2].map(i=>mkBot(cl(S.lv+(i===0?-1:i===2?1:0),1,MAXLV)));return S.ar.opp}
+// v0.12: постоянные соперники арены. Уровень следует за героем, рейтинг хранится, бойцы играют и между собой.
+// [id, имя, класс, смещение уровня, отставание снаряжения, сила (база рейтинга), женщина]
+const ROSTER=[['ratm','Ратмир Железный','guard',1,0,330,0],['zlat','Злата','rogue',0,1,120,1],['gord','Гордей','berserk',0,0,180,0],['vele','Велена','rogue',1,0,280,1],['svya','Святогор','guard',2,0,520,0],
+ ['miro','Мирон Тихий','rogue',-1,1,40,0],['yars','Ярослава','berserk',1,0,300,1],['bron','Бронислав','guard',0,1,90,0],['agni','Агния Огненная','berserk',2,0,470,1],['tiho','Тихомир','guard',-1,1,0,0],
+ ['dobr','Добрыня','berserk',1,0,260,0],['olga','Ольга Зоркая','rogue',0,0,210,1],['vses','Всеслав Волк','berserk',0,0,230,0],['radm','Радмила','guard',1,1,150,1],['ostr','Остромир','rogue',2,0,420,0],
+ ['lada','Лада','rogue',-1,1,20,1],['svet','Светозар','guard',0,0,170,0],['mile','Милена Тень','rogue',1,0,350,1],['zhda','Ждан Рыжий','berserk',-1,1,60,0],['vasi','Василиса','guard',1,0,240,1],
+ ['bori','Борислав Секира','berserk',2,0,500,0],['luba','Любава','rogue',0,1,100,1],['kazi','Казимир','guard',2,0,450,0],['dari','Дарина','berserk',0,1,130,1],['veda','Ведагор Старый','guard',1,0,380,0],['vese','Веселина','rogue',1,0,200,1]];
+const RB=Object.fromEntries(ROSTER.map(r=>[r[0],{id:r[0],n:r[1],cls:r[2],off:r[3],lag:r[4],sk:r[5],f:r[6]}]));
+const hsh=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const srng=seed=>{let x=seed||1;return ()=>{x=Math.imul(x^x>>>15,2246822507);x=Math.imul(x^x>>>13,3266489909);x^=x>>>16;return (x>>>0)/4294967296}};
+function arInit(){S.ar.bt=S.ar.bt||{};ROSTER.forEach(([id,,,,,sk])=>{if(S.ar.bt[id]==null)S.ar.bt[id]=1000+sk-60+(hsh(id)%121)});S.ar.fd=S.ar.fd||[];if(!S.ar.t)S.ar.t=Date.now()}
+const botR=id=>S.ar.bt[id],botLv=b=>cl(S.lv+b.off,1,MAXLV);
+const botOn=b=>{const h=Math.floor(Date.now()/36e5);return hsh(b.id+':'+h)%100<38+(b.sk>300?14:0)};
+// бойцы играют между собой: до 2 боёв за каждый прошедший час, не больше 40 за раз
+function arSim(){arInit();const n=Math.min(40,Math.floor((Date.now()-S.ar.t)/18e5));if(n<=0)return;S.ar.t+=n*18e5;
+ for(let k=0;k<n;k++){const ids=Object.keys(S.ar.bt).sort((a,b)=>S.ar.bt[a]-S.ar.bt[b]),i=Math.floor(Math.random()*ids.length),j=cl(i+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*3)),0,ids.length-1);if(i===j)continue;
+  const A=RB[ids[i]],B=RB[ids[j]],pa=1/(1+Math.pow(10,(B.sk+(B.off*40)-A.sk-(A.off*40))/260)),aw=Math.random()<pa,w=aw?A:B,l=aw?B:A,d=cl(R0(20+(S.ar.bt[l.id]-S.ar.bt[w.id])/15),8,32);
+  S.ar.bt[w.id]+=d;S.ar.bt[l.id]=Math.max(0,S.ar.bt[l.id]-d);S.ar.fd.unshift([w.id,l.id,d]);}
+ S.ar.fd=S.ar.fd.slice(0,6)}
+const botCache={};
+function botObj(id){const b=RB[id],lv=botLv(b),ck=id+lv;let o=botCache[ck];
+ if(!o){const mr=Math.random,rnd2=srng(hsh(ck));Math.random=rnd2;try{o=mkBot(lv,b.cls)}finally{Math.random=mr}
+  const L=o.lk,r3=srng(hsh(id));L.skin=['#efc4a0','#d9a27a','#c48a62','#f2d0b4','#b87a52'][Math.floor(r3()*5)];L.skinD=shade(L.skin,-.22);L.hair=['#6a3c20','#1f1a17','#c9a46a','#8a3b1c','#e4e0d8','#3a2a1a'][Math.floor(r3()*6)];L.eye=['#3a5a7a','#3a6a3a','#4a3a2a','#5a4a7a'][Math.floor(r3()*4)];L.beard=!b.f&&r3()<.65;if(b.f){L.long=1;L.beard=0}
+  if(b.lag){}botCache[ck]=o}
+ return {...o,n:b.n,bid:id,rt:botR(id)}}
+function arenaOpp(){arSim();if(!Array.isArray(S.ar.opp)||S.ar.opp.length!==3||typeof S.ar.opp[0]!=='string'){const me=S.ar.r,last=S.ar.last||'',ids=Object.keys(S.ar.bt).filter(i=>i!==last).sort((a,b)=>Math.abs(S.ar.bt[a]-me)-Math.abs(S.ar.bt[b]-me)).slice(0,7);
+  const pick3=[];while(pick3.length<3&&ids.length){const k=Math.floor(Math.random()*Math.min(ids.length,5));pick3.push(ids.splice(k,1)[0])}S.ar.opp=pick3.sort((a,b)=>S.ar.bt[a]-S.ar.bt[b])}
+ return S.ar.opp.map(botObj)}
+function arenaTop(){arInit();const all=Object.keys(S.ar.bt).map(id=>({id,n:RB[id].n,cls:RB[id].cls,lv:botLv(RB[id]),r:S.ar.bt[id],on:botOn(RB[id])})).concat([{id:'me',n:S.name,cls:cc(),lv:S.lv,r:S.ar.r,on:1}]).sort((a,b)=>b.r-a.r);
+ const mi=all.findIndex(x=>x.id==='me'),row=(x,i)=>`<div class="ltr${x.id==='me'?' me':''}"><span class="lp">${i+1}</span><span class="ldot${x.on?' on':''}"></span><span class="sp"><b style="color:${CL[x.cls]?CL[x.cls].col:'var(--ink)'}">${esc(x.n)}</b> <span class="mut">${x.lv} ур.</span></span><span class="lr">${x.r}</span></div>`;
+ return all.slice(0,10).map(row).join('')+(mi>=10?`<div class="mut" style="text-align:center">…</div>`+row(all[mi],mi):'')}
 const SZR=[{cu:0},{cu:40},{cu:100,pot:2},{cu:200,big:1,lsh:1},{cu:350,dia:1,lsh:2},{cu:500,dia:2,lsh:3}];
 function arenaSeason(){if(!S.ar.ss){S.ar.ss={k:wkey(),best:S.ar.r};return ''}if(S.ar.ss.k===wkey())return '';
  const best=S.ar.ss.best,ri=RANKS.reduce((a,[v],i)=>best>=v?i:a,0),z=SZR[ri],L=S.lv,got=[];
  if(z.cu){const cu=L*L*z.cu;S.cu+=cu;got.push(money(cu,1))}if(z.pot){S.pot+=z.pot;got.push(`зелья ×${z.pot}`)}if(z.big){S.big+=z.big;got.push('эликсир феникса')}if(z.dia){S.dia+=z.dia;got.push(coin('d',z.dia,1)+' алмаз')}if(z.lsh){S.lsh=(S.lsh||0)+z.lsh;got.push(`осколки легенды ×${z.lsh}`)}
- const r0=S.ar.r;S.ar.r=1000+R0((S.ar.r-1000)/2);S.ar.ss={k:wkey(),best:S.ar.r};S.st.szn=(S.st.szn||0)+1;
+ const r0=S.ar.r;S.ar.r=1000+R0((S.ar.r-1000)/2);if(S.ar.bt)Object.keys(S.ar.bt).forEach(k=>S.ar.bt[k]=1000+R0((S.ar.bt[k]-1000)/2));S.ar.ss={k:wkey(),best:S.ar.r};S.st.szn=(S.st.szn||0)+1;
  return `<b>Сезон арены завершён.</b> Лучшее звание: ${RANKS[ri][1]}.${got.length?' Награда: '+got.join(', ')+'.':''} Рейтинг ${r0} → ${S.ar.r}.`}
 function arena(){const sm=arenaSeason();if(sm)msg=sm;const r=S.ar.r,nr=nextRank(r),o=arenaOpp(),ss=S.ar.ss,dl=((8-new Date().getDay())%7)||7;
  return `<div class="row" style="margin-top:12px"><button data-go="city" class="back">← Город</button></div>
@@ -1059,10 +1098,12 @@ function arena(){const sm=arenaSeason();if(sm)msg=sm;const r=S.ar.r,nr=nextRank(
  <div class="mut">Лучший рейтинг сезона: <b style="color:var(--acc)">${ss.best}</b> · ${rank(ss.best)}</div>
  <div class="szn">${RANKS.map(([v,n],i)=>{const z=SZR[i],a=[];if(z.cu)a.push(money(S.lv*S.lv*z.cu,1));if(z.pot)a.push(`зелья ×${z.pot}`);if(z.big)a.push('эликсир');if(z.dia)a.push(coin('d',z.dia,1));if(z.lsh)a.push(`осколки ×${z.lsh}`);return `<div class="${ss.best>=v?'on':''}"><b>${n}</b><span>${a.join(' · ')||'—'}</span></div>`}).join('')}</div></div>
  <div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Соперники</h3><button id="arref">Другие соперники</button></div>
- ${o.map((b,i)=>`<div class="mob">${mobFace(b.lk)}<div class="sp"><b>${esc(b.n)}</b><div class="st2">${cname(b.cls)} · ${b.lv} ур. · рейтинг ${b.rt}</div><div class="st2">урон ${b.mn}–${b.mx} · броня ${b.ar} · уворот ${b.uv} · здоровье ${b.hp}</div></div><button class="pri" data-arena="${i}">Бой</button></div>`).join('')}</div>`}
-function winArena(){const o=F.e,d=cl(R0(20+(o.rt-S.ar.r)/15),8,32),g=R(o.cu[0],o.cu[1]);S.ar.r+=d;S.ar.w++;S.st.aw++;if(S.ar.ss)S.ar.ss.best=Math.max(S.ar.ss.best,S.ar.r);S.cu+=g;S.exp+=o.xp;S.ar.opp=null;S.hp=S.ar.hp0||S.hp;
+ ${o.map((b,i)=>`<div class="mob">${mobFace(b.lk)}<div class="sp"><b>${esc(b.n)}</b> <span class="ldot${botOn(RB[b.bid])?' on':''}"></span><div class="st2">${cname(b.cls)} · ${b.lv} ур. · рейтинг ${b.rt} · ${rank(b.rt)}</div><div class="st2">урон ${b.mn}–${b.mx} · броня ${b.ar} · уворот ${b.uv} · здоровье ${b.hp}</div></div><button class="pri" data-arena="${i}">Бой</button></div>`).join('')}</div>
+ <div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Лучшие бойцы</h3><span class="mut">в сети: ${ROSTER.filter(r=>botOn(RB[r[0]])).length+1}</span></div><div class="ltab">${arenaTop()}</div></div>
+ ${S.ar.fd.length?`<div class="card"><h3 style="font-size:20px">Последние бои</h3>${S.ar.fd.map(([w,l,d])=>{const nm=x=>x==='me'?`<b style="color:var(--acc)">${esc(S.name)}</b>`:esc(RB[x]?RB[x].n:'?');return `<div class="fdr">${nm(w)} побеждает ${nm(l)} <span class="mut">+${d}</span></div>`}).join('')}</div>`:''}`}
+function winArena(){const o=F.e,d=cl(R0(20+(o.rt-S.ar.r)/15),8,32),g=R(o.cu[0],o.cu[1]);S.ar.r+=d;S.ar.w++;S.st.aw++;if(S.ar.ss)S.ar.ss.best=Math.max(S.ar.ss.best,S.ar.r);S.cu+=g;S.exp+=o.xp;S.ar.opp=null;S.hp=S.ar.hp0||S.hp;if(o.bid&&S.ar.bt){S.ar.bt[o.bid]=Math.max(0,S.ar.bt[o.bid]-d);S.ar.last=o.bid;S.ar.fd.unshift(['me',o.bid,d]);S.ar.fd=S.ar.fd.slice(0,6)}
  const lv0=S.lv,lv=lvl(),rw=[`Рейтинг +${d}: теперь ${S.ar.r}, ${rank(S.ar.r)}`,money(g,1),`${o.xp} ${S.lv>=MAXLV?'славы':'опыта'}`];if(lv)rw.push(lv);F.end={w:1,arena:1,lv:S.lv>lv0,t:`Победа над ${esc(o.n)}`,rw}}
-function loseArena(){const o=F.e,d=cl(R0(16-(o.rt-S.ar.r)/15),6,24);S.ar.r=Math.max(0,S.ar.r-d);S.ar.l++;S.ar.opp=null;S.hp=S.ar.hp0||maxHp();F.end={w:0,arena:1,t:'Поражение на арене',rw:[`Рейтинг −${d}: теперь ${S.ar.r}`,'Здоровье восстановлено, деньги не потеряны']}}
+function loseArena(){const o=F.e,d=cl(R0(16-(o.rt-S.ar.r)/15),6,24);S.ar.r=Math.max(0,S.ar.r-d);S.ar.l++;S.ar.opp=null;if(o.bid&&S.ar.bt){S.ar.bt[o.bid]+=d;S.ar.last=o.bid;S.ar.fd.unshift([o.bid,'me',d]);S.ar.fd=S.ar.fd.slice(0,6)}S.hp=S.ar.hp0||maxHp();F.end={w:0,arena:1,t:'Поражение на арене',rw:[`Рейтинг −${d}: теперь ${S.ar.r}`,'Здоровье восстановлено, деньги не потеряны']}}
 /* ---------- подземелья ---------- */
 const DGE={
  trap:{n:'Ловушка',t:'Плиты пола щёлкают под ногами. Впереди тянется ряд игл, смазанных ядом. Можно попробовать обезвредить механизм или осторожно обойти по стене.',o:[['disarm','Обезвредить'],['skip','Обойти по стене']]},
@@ -1258,7 +1299,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.11 · тест',SWV='tz-v32';
+const VER='0.12 · тест',SWV='tz-v33';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
