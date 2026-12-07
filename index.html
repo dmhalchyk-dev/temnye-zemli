@@ -384,6 +384,9 @@ const TAL=[
  {lv:14,o:[['t14a','Казнь',{fx:[['bleed',8]]}],['t14b','Оплот',{vit:4,fx:[['regen',5]]}],['t14c','Смертельная точность',{acc:8,kr:6}]]}];
 TAL.forEach(r=>r.o.forEach(([id,n,st])=>add(id,{n,s:'t',lv:r.lv,...st})));
 const tals=()=>(S&&S.tal||[]).filter(k=>k&&I[k]);
+// ранг таланта растёт каждые 5 уровней героя: на 5, 10 и 15 уровне бонусы ×1.4, ×1.8, ×2.2
+const talR=()=>Math.floor(((S&&S.lv)||1)/5),talM=()=>1+.4*talR(),RIM=['I','II','III','IV'];
+const talI=k=>{const i=I[k],m=talM();if(!i||m===1)return i;const o={...i};for(const [f,v] of Object.entries(i))if(typeof v==='number'&&f!=='lv')o[f]=Math.round(v*m);if(i.fx)o.fx=i.fx.map(([f,p])=>[f,Math.round(p*m)]);return o};
 const talAvail=()=>TAL.some((r,i)=>S.lv>=r.lv&&!(S.tal||[])[i]);
 const SLOT={w:'Оружие',o:'Левая рука',h:'Шлем',b:'Доспех',f:'Сапоги',a:'Амулет'};
 const SN={ar:'броня',bl:'блок',acc:'точность',uv:'уворот',kr:'крит',akr:'антикрит',str:'сила',agi:'ловкость',vit:'выносливость'};
@@ -654,7 +657,7 @@ const UPC=[100,95,90,80,70,60,50,40,30,25];
 const upL=k=>(S&&S.up&&S.up[k])||0;
 function upI(k){const i=I[k],u=upL(k);if(!u||!i||i.s==='t')return i;const t=i.t||(i.L?6:1),o={...i,u};if(i.s==='w'){const b=R0(u*(1+t*.35));o.mn=i.mn+b;o.mx=i.mx+b}else if(i.s==='a'){o.vit=(i.vit||0)+Math.ceil(u/2)}else{o.ar=(i.ar||0)+R0(u*(1+t*.25));if(i.s==='o'&&i.bl)o.bl=i.bl+u}return o}
 function upCost(k){const i=I[k],u=upL(k),base=i.dia?i.dia*15000:Math.max(400,i.cu||400);return R0(base*.12*(u+1)+200*(u+1))}
-const eqItems=eq=>{const si=setInfo(eq);return Object.values(eq).filter(Boolean).map(upI).concat(si&&si.n>=3?[{...si.bon,fx:undefined}]:[]).concat(tals().map(k=>I[k])).concat(S&&S.perm&&Object.keys(S.perm).length?[S.perm]:[])};
+const eqItems=eq=>{const si=setInfo(eq);return Object.values(eq).filter(Boolean).map(upI).concat(si&&si.n>=3?[{...si.bon,fx:undefined}]:[]).concat(tals().map(talI)).concat(S&&S.perm&&Object.keys(S.perm).length?[S.perm]:[])};
 const W8={w:2,o:1,h:1,b:1};
 function score(eq){const sc={berserk:0,rogue:0,guard:0};Object.entries(W8).forEach(([s,k])=>{const i=eq[s]&&I[eq[s]];if(i&&i.c)sc[i.c]+=k});return sc}
 function clsOf(eq){const sc=score(eq),mx=Math.max(...Object.values(sc));if(!mx)return 'none';const top=Object.keys(sc).filter(k=>sc[k]===mx),w=I[eq.w];return w&&top.includes(w.c)?w.c:top[0]}
@@ -678,7 +681,7 @@ const maxHp=()=>pst().hp;
 Q.forEach(q=>{if(q.x)q.x=R0(q.x*.6);if(q.cu)q.cu=R0(q.cu*.7)});NPCS.forEach(n=>(n.q||[]).forEach(q=>{if(q.x)q.x=R0(q.x*.6);if(q.cu)q.cu=R0(q.cu*.7)}));
 const need=()=>R0((40+S.lv*S.lv*35*(1+S.lv*.12))*1.4);
 const potH=()=>40+S.lv*12;
-function fxSum(eq){const m={};Object.values(eq).filter(Boolean).concat(tals()).forEach(k=>(I[k].fx||[]).forEach(([f,p])=>{m[f]=(m[f]||0)+p}));{const si=setInfo(eq);if(si&&si.bon.fx)si.bon.fx.forEach(([f,p])=>{m[f]=(m[f]||0)+p})}Object.entries((S&&S.perm&&S.perm.fx)||{}).forEach(([f,p])=>{m[f]=(m[f]||0)+p});if(m.stun)m.stun=Math.min(m.stun,30);if(m.stone)m.stone=Math.min(m.stone,20);return m}
+function fxSum(eq){const m={};Object.values(eq).filter(Boolean).map(k=>I[k]).concat(tals().map(talI)).forEach(i=>(i&&i.fx||[]).forEach(([f,p])=>{m[f]=(m[f]||0)+p}));{const si=setInfo(eq);if(si&&si.bon.fx)si.bon.fx.forEach(([f,p])=>{m[f]=(m[f]||0)+p})}Object.entries((S&&S.perm&&S.perm.fx)||{}).forEach(([f,p])=>{m[f]=(m[f]||0)+p});if(m.stun)m.stun=Math.min(m.stun,30);if(m.stone)m.stone=Math.min(m.stone,20);return m}
 const fxList=m=>Object.entries(m).map(([f,p])=>`<b>${FXD[f].n}</b>: ${FXD[f].d(p)}`);
 function statTxt(it){const a=[];if(it.mn)a.push(`урон ${it.mn}–${it.mx}`);['ar','bl','acc','uv','kr','akr','str','agi','vit'].forEach(k=>{if(it[k])a.push(`${SN[k]} +${it[k]}`)});
  return `<span class="st2">${a.join(' · ')}</span>`+(it.fx?`<span class="efx">✦ ${it.fx.map(([f,p])=>`${FXD[f].n}: ${FXD[f].d(p)}`).join('<br>✦ ')}</span>`:'')}
@@ -1183,7 +1186,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.10.1 · тест',SWV='tz-v29';
+const VER='0.10.2 · тест',SWV='tz-v30';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1240,8 +1243,8 @@ function hero(){const p=pst(),c=cc(),st=[['str','Сила','+1 к урону з�
  <div class="row" style="margin-top:10px"><span class="mut sp">Перераспределить очки${S.respN?'':' (первый раз бесплатно)'}. Свитки остаются.</span><button id="resp" ${S.cu<respCost()?'disabled':''}>${respCost()?money(respCost(),1):'Бесплатно'}</button></div></div>
  <div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Сумка</h3><button data-go="bag">Открыть сумку</button></div>${S.own.filter(k=>!Object.values(S.eq).includes(k)).map(k=>`<div class="it">${icb(k)}<div class="sp"><b>${iname(upI(k))}</b>${statTxt(upI(k))}</div><div class="bcol"><button data-eq="${k}">Надеть</button>${canSell(k)?`<button data-sell="${k}" class="sell">Продать ${money(sellP(k),1)}</button>`:''}</div></div>`).join('')||'<p class="mut">Пусто</p>'}
  <div class="it"><div class="sp"><b>Зелья лечения: ${S.pot}</b><span class="st2">+${potH()} здоровья</span></div><button data-drink="pot" ${S.pot&&S.hp<maxHp()?'':'disabled'}>Выпить</button></div><div class="it"><div class="sp"><b>Эликсиры феникса: ${S.big}</b><span class="st2">полное здоровье</span></div><button data-drink="big" ${S.big&&S.hp<maxHp()?'':'disabled'}>Выпить</button></div></div>
- <div class="card"><h3 style="font-size:20px">Таланты</h3><p class="mut" style="margin:6px 0 0">На 2, 4, 6, 8, 10, 12 и 14 уровне выбери один талант из трёх. Таланты работают с любым классом.</p>
- ${TAL.map((r,ri)=>{const ch=S.tal[ri],lock=S.lv<r.lv;return `<div class="trow${!lock&&!ch?' new':''}"><div class="mut">${r.lv} уровень${lock?' · закрыто':ch?'':' · <b style="color:var(--acc)">выбери</b>'}</div><div class="tg">${r.o.map(([id,n])=>`<button data-tal="${ri}:${id}" class="${ch===id?'on':''}" ${lock||ch?'disabled':''}><b>${n}</b>${statTxt(I[id])}</button>`).join('')}</div></div>`}).join('')}
+ <div class="card"><h3 style="font-size:20px">Таланты</h3><p class="mut" style="margin:6px 0 0">На 2, 4, 6, 8, 10, 12 и 14 уровне выбери один талант из трёх. Таланты работают с любым классом.</p><p style="margin:6px 0 0;font-size:15px">Ранг талантов: <b style="color:var(--acc)">${RIM[talR()]}</b>${talR()?` · бонусы ×${talM().toFixed(1).replace('.',',')}`:''}. ${S.lv<15?`На ${(talR()+1)*5} уровне все таланты станут сильнее.`:'Это высший ранг.'}</p>
+ ${TAL.map((r,ri)=>{const ch=S.tal[ri],lock=S.lv<r.lv;return `<div class="trow${!lock&&!ch?' new':''}"><div class="mut">${r.lv} уровень${lock?' · закрыто':ch?'':' · <b style="color:var(--acc)">выбери</b>'}</div><div class="tg">${r.o.map(([id,n])=>`<button data-tal="${ri}:${id}" class="${ch===id?'on':''}" ${lock||ch?'disabled':''}><b>${n}</b>${statTxt(talI(id))}</button>`).join('')}</div></div>`}).join('')}
  ${tals().length?`<div class="row" style="margin-top:10px"><span class="mut sp">Сбросить все таланты</span><button id="tres" ${S.cu<S.lv*200?'disabled':''}>${money(S.lv*200,1)}</button></div>`:''}</div>
  ${achCard()}
  ${settingsCard()}
@@ -1366,7 +1369,7 @@ function win(){const e=F.e,g=R(e.cu[0],e.cu[1]);let petMsg='';if(PET[S.pet]&&!e.
  const lv0=S.lv,lv=lvl();if(lv)rw.push(lv);F.end={w:1,lv:S.lv>lv0,t,rw,next}}
 const GLN=30000;
 function glUp(){S.gl=(S.gl||0)+1;const g=S.gl,L=S.lv;let r=[];if(g<=20){S.pts++;r.push('+1 очко характеристик')}else{const cu=L*L*300;S.cu+=cu;r.push(money(cu,1));S.lsh=(S.lsh||0)+1;r.push('осколок легенды');if(Math.random()<.15){S.dia++;r.push(`алмаз ${coin('d',1,1)}`)}}if(g%5===0){S.dia++;S.lsh=(S.lsh||0)+2;r.push(`алмаз ${coin('d',1,1)}`,'2 осколка легенды')}return `<b class="lvt">Слава ${g}!</b> ${r.join(', ')}`}
-function lvl(){let s='';while(S.lv<MAXLV&&S.exp>=need()){S.exp-=need();S.lv++;S.pts+=3;S.hp=maxHp();s=`<b class="lvt">Новый уровень: ${S.lv}!</b> +3 очка характеристик${TAL.some(r=>r.lv===S.lv)?', открыт новый талант':''}`}while(S.lv>=MAXLV&&S.exp>=GLN){S.exp-=GLN;s=glUp()}return s}
+function lvl(){let s='';while(S.lv<MAXLV&&S.exp>=need()){S.exp-=need();S.lv++;S.pts+=3;S.hp=maxHp();s=`<b class="lvt">Новый уровень: ${S.lv}!</b> +3 очка характеристик${TAL.some(r=>r.lv===S.lv)?', открыт новый талант':''}${S.lv%5===0?`, таланты выросли до ранга ${RIM[talR()]}`:''}`}while(S.lv>=MAXLV&&S.exp>=GLN){S.exp-=GLN;s=glUp()}return s}
 function lose(){const l=Math.min(Math.floor(S.cu*.05),S.lv*800);S.cu-=l;S.hp=Math.round(maxHp()*.3);const rw=['Тебя дотащили до города',`Потеряно ${money(l,1)}`];if(F.dg){S.dun=null;rw.push('Забег по подземелью окончен')}F.end={w:0,t:'Ты пал в бою',rw}}
 function endPanel(){return `<div class="over"><div class="card">${F.end.w?'<div class="rays"></div>':''}<h2 style="font-size:28px;color:${F.end.w?'var(--acc)':'var(--red)'}">${F.end.t}</h2><div class="rew">${F.end.rw.map(x=>`<div>${x}</div>`).join('')}</div>${F.end.next?`<button class="pri" id="dgnext" style="width:100%">${S.dun.ev?'Идти дальше по коридору':`Спуститься на этаж ${S.dun.f}`}</button><button id="dgquit" style="width:100%;margin-top:8px">Выйти из подземелья</button>`:`<button class="pri" id="done" style="width:100%">${F.end.arena?'На арену':F.end.w?'Дальше':'В город'}</button>`}</div></div>`}
 
