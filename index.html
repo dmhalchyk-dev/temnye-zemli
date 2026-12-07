@@ -1276,11 +1276,12 @@ function loc(){const l=LOC.find(x=>x.id===curLoc)||LOC[0],lvs=l.pool.map(k=>EN[k
 function diffRows(a,b){const rows=[['Урон',x=>`${x.mn}–${x.mx}`,x=>(x.mn+x.mx)/2],['Здоровье',x=>x.hp,x=>x.hp],['Броня',x=>x.ar,x=>x.ar],['Блок',x=>x.bl,x=>x.bl],['Точность',x=>x.acc,x=>x.acc],['Уворот',x=>x.uv,x=>x.uv],['Крит',x=>x.kr,x=>x.kr]];
  return rows.map(([n,f,v])=>{const d=v(b)-v(a);return d?`<span>${n} ${f(b)}</span><b class="${d>0?'up':'dn'}">${d>0?'+':''}${Math.round(d*10)/10}</b>`:''}).join('')}
 const SCR=[['str','Свиток силы','#ff7a5c'],['agi','Свиток ловкости','#5fd890'],['acc','Свиток точности','#f4b942'],['vit','Свиток выносливости','#55a7ff']];
-const scrLeft=()=>Math.max(0,S.lv-4-(S.scrN||0));
-const scrPrice=()=>(3+(S.scrN||0))*10000;
-function scrolls(){const left=scrLeft(),pr=scrPrice();
- return `<div class="mut" style="padding:8px 0 4px">Свиток навсегда добавляет +2 к характеристике. С 5 уровня за каждый уровень можно купить один свиток, цена растёт с каждой покупкой. ${S.lv<5?'<b style="color:var(--ink)">Откроется на 5 уровне.</b>':`Доступно сейчас: <b style="color:var(--ink)">${left}</b>${S.scrN?` · куплено ${S.scrN}`:''}.`}</div>`+
- SCR.map(([k,n,c])=>`<div class="it"><div class="ico" style="--rc:${c}"><svg viewBox="-30 -30 60 60"><rect x="-16" y="-20" width="32" height="40" rx="3" fill="#e8dcc0"/><rect x="-20" y="-24" width="40" height="8" rx="4" fill="#c9b48a"/><rect x="-20" y="16" width="40" height="8" rx="4" fill="#c9b48a"/><path d="M-9 -8 H9 M-9 -1 H9 M-9 6 H4" stroke="#8a7a5a" stroke-width="2"/><circle cx="10" cy="10" r="6" fill="${c}"/></svg></div><div class="sp"><b style="color:${c}">${n}</b><span class="st2">${SN[k]} +2 навсегда · сейчас ${S[k]}</span></div><button data-scroll="${k}" ${left&&S.cu>=pr?'':'disabled'}>${money(pr,1)}</button></div>`).join('')}
+// v0.13: лимит и цена считаются для каждого вида свитка отдельно
+const scrLeft=k=>Math.max(0,S.lv-4-((S.scr&&S.scr[k])||0));
+const scrPrice=k=>(3+((S.scr&&S.scr[k])||0))*10000;
+function scrolls(){
+ return `<div class="mut" style="padding:8px 0 4px">Свиток навсегда добавляет +2 к характеристике. С 5 уровня за каждый уровень можно купить по одному свитку каждого вида. Цена свитка растёт с каждой покупкой этого вида. ${S.lv<5?'<b style="color:var(--ink)">Откроется на 5 уровне.</b>':''}</div>`+
+ SCR.map(([k,n,c])=>`<div class="it"><div class="ico" style="--rc:${c}"><svg viewBox="-30 -30 60 60"><rect x="-16" y="-20" width="32" height="40" rx="3" fill="#e8dcc0"/><rect x="-20" y="-24" width="40" height="8" rx="4" fill="#c9b48a"/><rect x="-20" y="16" width="40" height="8" rx="4" fill="#c9b48a"/><path d="M-9 -8 H9 M-9 -1 H9 M-9 6 H4" stroke="#8a7a5a" stroke-width="2"/><circle cx="10" cy="10" r="6" fill="${c}"/></svg></div><div class="sp"><b style="color:${c}">${n}</b><span class="st2">${SN[k]} +2 навсегда · сейчас ${S[k]}</span>${S.lv>=5?`<span class="st2">${scrLeft(k)?`можно купить: ${scrLeft(k)}`:'на этом уровне уже куплен'}${(S.scr&&S.scr[k])?` · прочитано ${S.scr[k]}`:''}</span>`:''}</div><button data-scroll="${k}" ${scrLeft(k)&&S.cu>=scrPrice(k)?'':'disabled'}>${money(scrPrice(k),1)}</button></div>`).join('')}
 function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(scl==='all'||!i.c||i.c===scl)&&!i.q&&(i.cu||i.dia)).sort((a,b)=>(a[1].dia?1e9+a[1].dia:a[1].cu)-(b[1].dia?1e9+b[1].dia:b[1].cu));
  const eq={...S.eq};if(tryOn&&I[tryOn]){const ti=I[tryOn];eq[ti.s]=tryOn;if(ti.s==='w'&&ti.c==='berserk')eq.o=null}const nc=clsOf(eq);
  const cats=[['w','Оружие'],['o','Левая рука'],['h','Шлемы'],['b','Доспехи'],['f','Сапоги'],['a','Амулеты'],['p','Зелья и свитки'],['up','Заточка'],['lg','Кузня легенд']];
@@ -1299,7 +1300,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.12 · тест',SWV='tz-v33';
+const VER='0.12.1 · тест',SWV='tz-v34';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1712,7 +1713,7 @@ document.addEventListener('click',ev=>{
  else if(d.petoff){S.pet=null;S.hp=Math.min(S.hp,maxHp())}
  else if(d.npc){const n=NPCS.find(x=>x.id===d.npc),x=n&&npcQ(n);if(x&&x.c>=x.q.k&&S.lv>=x.q.lv){msg=`<b>${n.n}:</b> «${n.ty}»<br>Награда: ${give(x.q)}`;S.nq[n.id]=(S.nq[n.id]||0)+1;S.nc[n.id]=0;sfx('lvl')}}
  else if(d.bty){if(d.bty==='done'&&S.bty&&S.bty.c>=S.bty.k){msg=`<b>Капитан Эрик:</b> «Чистая работа. Вот твоя плата.»<br>Награда: ${give(S.bty)}`;sfx('lvl')}newBty()}
- else if(d.scroll){const k=d.scroll,pr=scrPrice(),it=SCR.find(x=>x[0]===k);if(it&&scrLeft()>0&&S.cu>=pr){S.cu-=pr;S[k]+=2;S.scrN=(S.scrN||0)+1;S.scr[k]=(S.scr[k]||0)+1;if(k==='vit')S.hp+=20;sfx('lvl');msg=`Прочитан ${it[1].toLowerCase()}: ${SN[k]} +2 навсегда.`}}
+ else if(d.scroll){const k=d.scroll,pr=scrPrice(k),it=SCR.find(x=>x[0]===k);if(it&&scrLeft(k)>0&&S.cu>=pr){S.cu-=pr;S[k]+=2;S.scrN=(S.scrN||0)+1;S.scr[k]=(S.scr[k]||0)+1;if(k==='vit')S.hp+=20;sfx('lvl');msg=`Прочитан ${it[1].toLowerCase()}: ${SN[k]} +2 навсегда.`}}
  else if(d.forge){const k=d.forge,u=upL(k),c0=upCost(k);if(u<10&&S.cu>=c0){S.cu-=c0;if(Math.random()*100<UPC[u]){S.up[k]=u+1;S.st.upmax=Math.max(S.st.upmax,u+1);msg=`<b style="color:#ffd36a">Заточка удалась!</b> ${iname(upI(k))}`;sfx('lvl')}else{msg=`Заточка не удалась. ${iname(upI(k))} осталась целой, потрачено ${money(c0,1)}.`;sfx('blk')}}}
  else if(d.sell){const k=d.sell;if(canSell(k)){const v=sellP(k);S.cu+=v;S.own=S.own.filter(x=>x!==k);delete S.up[k];msg=`Продано: ${I[k].n} за ${money(v,1)}.`;sfx('coin')}}
  else if(d.ach){const a=ACH.find(x=>x.id===d.ach);if(a&&!S.ach[a.id]&&a.v()>=a.g){S.ach[a.id]=1;msg=`<b>Достижение «${a.n}»!</b> Награда: ${give(a.r)}`;sfx('lvl')}}
