@@ -1379,7 +1379,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.14 · тест',SWV='tz-v36';
+const VER='0.14.1 · тест',SWV='tz-v37';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1581,11 +1581,12 @@ function win(){const e=F.e,g=R(e.cu[0],e.cu[1]);let petMsg='';if(PET[S.pet]&&!e.
  if(e.boss&&!e.wk&&e.lv>=13&&Math.random()<.3){S.lsh=(S.lsh||0)+1;rw.push('<b style="color:#d9c2ff">Осколок легенды</b>')}
  if(e.wk&&S.wk!==wkey()){S.wk=wkey();S.st.wb=(S.st.wb||0)+1;const cu=e.lv*e.lv*1500;S.cu+=cu;S.dia+=2;S.big++;S.lsh=(S.lsh||0)+3;rw.push(`<b>Ужас недели повержен!</b> ${money(cu,1)}, алмазы ${coin('d',2,1)}, эликсир феникса, 3 осколка легенды`);giveLoot(lootPick(e.lv+1),rw)}
  let t=`${e.n} повержен`,next=0;if(F.dg&&S.dun){const l=LOC.find(x=>x.id===S.dun.loc);if(S.dun.f>=5){dunChest(l,rw);S.dun=null;t='Подземелье пройдено!'}else{S.dun.f++;next=1;t=`Этаж ${F.dg} пройден`;if(Math.random()<.7){S.seen=S.seen||{};S.seen.dge=1;S.dun.ev={k:pick(['trap','chest','trav','altar','spring']),done:0};rw.push('<b>В коридоре что-то есть…</b>')}}}
+ if(!next){S.hp=maxHp();rw.push('Здоровье восстановлено')}
  const lv0=S.lv,lv=lvl();if(lv)rw.push(lv);F.end={w:1,lv:S.lv>lv0,t,rw,next}}
 const GLN=30000;
 function glUp(){S.gl=(S.gl||0)+1;const g=S.gl,L=S.lv;let r=[];if(g<=20){S.pts++;r.push('+1 очко характеристик')}else{const cu=L*L*300;S.cu+=cu;r.push(money(cu,1));S.lsh=(S.lsh||0)+1;r.push('осколок легенды');if(Math.random()<.15){S.dia++;r.push(`алмаз ${coin('d',1,1)}`)}}if(g%5===0){S.dia++;S.lsh=(S.lsh||0)+2;r.push(`алмаз ${coin('d',1,1)}`,'2 осколка легенды')}return `<b class="lvt">Слава ${g}!</b> ${r.join(', ')}`}
 function lvl(){let s='';while(S.lv<MAXLV&&S.exp>=need()){S.exp-=need();S.lv++;S.pts+=3;S.hp=maxHp();s=`<b class="lvt">Новый уровень: ${S.lv}!</b> +3 очка характеристик${TAL.some(r=>r.lv===S.lv)?', открыт новый талант':''}${S.lv%5===0?`, таланты выросли до ранга ${RIM[talR()]}`:''}`}while(S.lv>=MAXLV&&S.exp>=GLN){S.exp-=GLN;s=glUp()}return s}
-function lose(){const l=Math.min(Math.floor(S.cu*.05),S.lv*800);S.cu-=l;S.hp=Math.round(maxHp()*.3);const rw=['Тебя дотащили до города',`Потеряно ${money(l,1)}`];if(F.dg){S.dun=null;rw.push('Забег по подземелью окончен')}F.end={w:0,t:'Ты пал в бою',rw}}
+function lose(){const l=Math.min(Math.floor(S.cu*.05),S.lv*800);S.cu-=l;S.hp=maxHp();const rw=['Тебя дотащили до города, раны залечены',`Потеряно ${money(l,1)}`];if(F.dg){S.dun=null;rw.push('Забег по подземелью окончен')}F.end={w:0,t:'Ты пал в бою',rw}}
 function endPanel(){return `<div class="over"><div class="card">${F.end.w?'<div class="rays"></div>':''}<h2 style="font-size:28px;color:${F.end.w?'var(--acc)':'var(--red)'}">${F.end.t}</h2><div class="rew">${F.end.rw.map(x=>`<div>${x}</div>`).join('')}</div>${F.end.next?`<button class="pri" id="dgnext" style="width:100%">${S.dun.ev?'Идти дальше по коридору':`Спуститься на этаж ${S.dun.f}`}</button><button id="dgquit" style="width:100%;margin-top:8px">Выйти из подземелья</button>`:`<button class="pri" id="done" style="width:100%">${F.end.arena?'На арену':F.end.w?'Дальше':'В город'}</button>`}</div></div>`}
 
 /* ================= АНИМАЦИЯ ================= */
@@ -1808,7 +1809,7 @@ document.addEventListener('click',ev=>{
   if(t.id==='hit')return turn('hit');if(t.id==='skill')return turn('skill');if(t.id==='ult')return turn('ult');if(t.id==='pot')return turn('pot');
   if(t.id==='dgnext'&&S.dun&&S.dun.ev&&!S.dun.ev.done){curLoc=F.loc;F=null;scr='dgev';save();render();window.scrollTo(0,0);return}
   if(t.id==='dgnext'&&S.dun){if(S.dun.ev)S.dun.ev=null;const l=LOC.find(x=>x.id===S.dun.loc),[id,e]=dgEnemy(l,S.dun.f);F=null;startFight(id,l.id,e,S.dun.f);window.scrollTo(0,0);return}
-  if(t.id==='dgquit'){S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Ты выбрался из подземелья. Сундук остался внизу.';save();render();return}
+  if(t.id==='dgquit'){S.dun=null;S.hp=maxHp();curLoc=F.loc;F=null;scr='loc';msg='Ты выбрался из подземелья и перевязал раны. Сундук остался внизу.';save();render();return}
   if(t.id==='flee'){if(Math.random()*100<fleeCh()){if(F.dg)S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Тебе удалось сбежать.';render();return}return turn('flee')}
   if(t.id==='done'){const w=F.end.w,ar=F.end.arena;curLoc=F.loc;F=null;if(window.__upd){save();window.__newv?hardUpd():location.reload();return}scr=ar?'arena':w?'loc':'city';save();render();window.scrollTo(0,0)}return}
  if(d.sc){const el=document.getElementById('sc-'+d.sc);if(el)el.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});return}
@@ -1849,7 +1850,7 @@ document.addEventListener('click',ev=>{
  else if(t.id==='rest'&&S.cu>=20*S.lv){S.cu-=20*S.lv;S.hp=maxHp();msg='Ты выспался в таверне. Здоровье полное.'}
  else if(t.id==='qdone'){const q=Q[S.q];S.cu+=q.cu;S.exp+=q.x;S.dia+=q.dia||0;let s=q.dia?` ${coin('d',q.dia,1)}`:'';if(q.it&&!S.own.includes(q.it)){S.own.push(q.it);S.eq[I[q.it].s]=q.it;s+=`, ${I[q.it].n} (надет)`}const lv=lvl();S.q++;S.qc=0;msg=`Задание выполнено: ${money(q.cu,1)}${q.x?`, +${q.x} опыта`:''}${s}${lv?'<br>'+lv:''}`}
  else if(t.id==='dgnext'&&S.dun&&!F){S.dun.ev=null;const l=LOC.find(x=>x.id===S.dun.loc),[id,e]=dgEnemy(l,S.dun.f);startFight(id,l.id,e,S.dun.f);window.scrollTo(0,0);return}
- else if(t.id==='dgout'){S.dun=null;scr='loc';msg='Ты выбрался из подземелья. Сундук остался внизу.'}
+ else if(t.id==='dgout'){S.dun=null;S.hp=maxHp();scr='loc';msg='Ты выбрался из подземелья и перевязал раны. Сундук остался внизу.'}
  else if(d.dge){if(S.dun&&S.dun.ev&&!S.dun.ev.done)dgChoose(d.dge)}
  else if(d.info){infoK=d.info;infoCtx=scr;infoNew=1}
  else if(d.infox){if(t.classList.contains('iov')&&ev.target!==t)return;infoK=null}

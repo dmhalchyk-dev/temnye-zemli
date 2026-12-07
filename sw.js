@@ -1,5 +1,5 @@
 // Офлайн-кэш. Меняй VERSION при каждом обновлении игры.
-const VERSION = 'tz-v36';
+const VERSION = 'tz-v37';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
