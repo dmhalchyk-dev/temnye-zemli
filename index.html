@@ -1077,7 +1077,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.8.2 · тест';
+const VER='0.8.3 · тест';
 const respCost=()=>S.respN?S.lv*1500:0;
 function respec(){const ks=['str','agi','acc','vit'],tot=ks.reduce((a,k)=>a+S[k],0);let base=0;ks.forEach(k=>{S[k]=5+2*(S.scr[k]||0);base+=S[k]});S.pts+=Math.max(0,tot-base);S.hp=Math.min(S.hp,maxHp())}
 const RULES=()=>`<details class="rules"><summary>Как устроен бой</summary>
@@ -1426,7 +1426,7 @@ document.addEventListener('click',ev=>{
   if(t.id==='dgnext'&&S.dun){const l=LOC.find(x=>x.id===S.dun.loc),[id,e]=dgEnemy(l,S.dun.f);F=null;startFight(id,l.id,e,S.dun.f);window.scrollTo(0,0);return}
   if(t.id==='dgquit'){S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Ты выбрался из подземелья. Сундук остался внизу.';save();render();return}
   if(t.id==='flee'){if(Math.random()<.6){if(F.dg)S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Тебе удалось сбежать.';render();return}return turn('flee')}
-  if(t.id==='done'){const w=F.end.w,ar=F.end.arena;curLoc=F.loc;F=null;scr=ar?'arena':w?'loc':'city';save();render();window.scrollTo(0,0)}return}
+  if(t.id==='done'){const w=F.end.w,ar=F.end.arena;curLoc=F.loc;F=null;if(window.__upd){save();location.reload();return}scr=ar?'arena':w?'loc':'city';save();render();window.scrollTo(0,0)}return}
  if(d.go){scr=d.go;resetArm=false;bagArm=false;tryOn=null;render();window.scrollTo(0,0);return}
  if(t.id==='spin'){spin();return}
  if(t.id==='arref'){S.ar.opp=null;save();render();return}
@@ -1482,7 +1482,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('click',()=>{if(S)music(F?F.loc:'city')});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='nm')$('#start').click()});
 load();render();
-if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol)){try{navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000)}).catch(()=>{});const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=1;if(!F){save();location.reload()}else{msg='Вышло обновление игры. Оно включится после этого боя.';window.__upd=1}})}catch(e){}}
 }
 </script>
 </body>
