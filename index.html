@@ -260,7 +260,7 @@ const TL=[1,1,3,5,7,9,11,13],TP=[0,300,1500,5000,14000,35000,80000,170000];
 const RAR=['#5a6880','#8796ab','#3fae7a','#3a85ff','#e0a030','#ff7a2a','#ff4f8a','#4fe0ff'];
 const I={rag:{n:'Холщовая рубаха',s:'b',lv:1,cu:0,t:0,lk:{t:'rag',c1:'#a8987a',c2:'#7a6c52'}}};
 const add=(id,o)=>{I[id]=o};
-const R0=Math.round;
+const R0=Math.round,GRIP=55;
 // оружие: Берсерк — урон и сила, Тень — меньше урона, уворот и крит, Страж — средний урон и точность
 [['berserk','axe',['Ржавый топор','Боевой топор','Двуручная секира','Руническая секира','Кровавая жатва','Секира ярла','Топор дракона','Сокрушитель гор'],'Пожиратель душ',['#8d8378','#c9d0d8','#d4dae1','#a6dcff','#e86a58','#ffd36a','#ff8a4a','#e8f0ff'],[0,0,0,'#6fc8ff','#ff4a3a','#ffd36a','#ff6a2a','#9fd8ff'],t=>({mn:4+R0(t*3.5),mx:8+t*5,str:t>=2?t-1:0}),{mn:32,mx:46,str:5}],
  ['rogue','dagger',['Ржавый кинжал','Стальной кинжал','Кривой нож','Клинок тени','Ядовитое жало','Коготь ночи','Звёздный клинок','Жало пустоты'],'Шёпот бездны',['#8d8378','#d6dde4','#e2e6ea','#7d8aa8','#7cf0a0','#b0a0ff','#c8c0ff','#e0a0ff'],[0,0,0,'#6a7cff','#4dff8a','#9a7bff','#a0a0ff','#d06bff'],t=>({mn:3+R0(t*2.6),mx:5+R0(t*3.6),uv:t*3,kr:t*2}),{mn:21,mx:30,uv:16,kr:12}],
@@ -743,7 +743,7 @@ function hum(o){const id=++uid,b=o.body||{t:'rag',c1:'#a8987a',c2:'#7a6c52'},k=o
   ${b.pd?`<ellipse cx="73" cy="73" rx="10.5" ry="8" fill="url(#mt${id})" filter="brightness(.75)"/>`:''}</g>
  ${leg(87,'',0)}
  ${off&&off.k!=='dagger'?`<g transform="rotate(-14 72 73)"><g class="sd j" style="transform-origin:72px 73px"><g transform="translate(94 114) rotate(-6)">${shield(off,id)}</g></g></g>`:''}
- ${arm(92,'',0,`<g class="wp j" style="transform-origin:92px 141px"><g transform="translate(92 141) rotate(${o.w&&o.w.k==='axe'?32:18})">${weapon(o.w,id)}</g></g>`)}
+ ${arm(92,'',0,`<g transform="rotate(${GRIP} 92 141)"><g class="wp j" style="transform-origin:92px 141px"><g transform="translate(92 141) rotate(${o.w&&o.w.k==='axe'?32:18})">${weapon(o.w,id)}</g></g></g>`)}
  ${b.pd?`<g transform="rotate(-2 92 73)"><g class="ua pdo j" style="transform-origin:92px 73px;pointer-events:none"><ellipse cx="93" cy="73" rx="12.5" ry="9" fill="url(#mt${id})" stroke="${b.c2}" stroke-width="1.4"/><path d="M84 71 Q93 65 102 71" stroke="#fff9" stroke-width="1.4" fill="none"/></g></g>`:''}
  </g></g>`}
 function wolf(o){const id=++uid,c=o.c,c2=o.c2,cl2=o.cl,k=o.k||1;
@@ -1077,7 +1077,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.8.1 · тест';
+const VER='0.8.2 · тест';
 const respCost=()=>S.respN?S.lv*1500:0;
 function respec(){const ks=['str','agi','acc','vit'],tot=ks.reduce((a,k)=>a+S[k],0);let base=0;ks.forEach(k=>{S[k]=5+2*(S.scr[k]||0);base+=S[k]});S.pts+=Math.max(0,tot-base);S.hp=Math.min(S.hp,maxHp())}
 const RULES=()=>`<details class="rules"><summary>Как устроен бой</summary>
@@ -1311,11 +1311,11 @@ function ghostTrail(side,col){const b=box(side),g=b.v.cloneNode(true);g.classLis
  Object.assign(g.style,{position:'absolute',left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',margin:0,opacity:.5,filter:`drop-shadow(0 0 6px ${col}) brightness(.5)`,pointerEvents:'none'});side.appendChild(g);
  g.animate([{opacity:.55},{opacity:0}],{duration:450}).finished.then(()=>g.remove())}
 const KF={
- swing:{ua:[[0],[165,.4],[-72,.6],[-45,.8],[0]],fa:[[0],[-45,.4],[-5,.6],[-12,.8],[0]],wp:[[0],[-70,.4],[-165,.6],[-150,.8],[0]]},
- slam:{ua:[[0],[178,.45],[-30,.62],[-30,.82],[0]],fa:[[0],[-60,.45],[0,.62],[0,.82],[0]],wp:[[0],[-60,.45],[-150,.62],[-140,.82],[0]]},
- thrust:{ua:[[0],[40,.3],[-82,.58],[-82,.7],[0]],fa:[[0],[-100,.3],[-4,.58],[-4,.7],[0]],wp:[[0],[-40,.3],[-185,.58],[-185,.7],[0]]},
- parry:{ua:[[0],[-110,.3],[-110,.7],[0]],fa:[[0],[-40,.3],[-40,.7],[0]],wp:[[0],[-60,.3],[-60,.7],[0]]},
- cast:{ua:[[0],[-150,.35],[-150,.75],[0]],fa:[[0],[-20,.35],[-20,.75],[0]],wp:[[0],[-160,.35],[-160,.75],[0]]}};
+ swing:{ua:[[0],[165,.4],[-72,.6],[-45,.8],[0]],fa:[[0],[-45,.4],[-5,.6],[-12,.8],[0]],wp:[[0],[-125,.4],[-220,.6],[-205,.8],[0]]},
+ slam:{ua:[[0],[178,.45],[-30,.62],[-30,.82],[0]],fa:[[0],[-60,.45],[0,.62],[0,.82],[0]],wp:[[0],[-115,.45],[-205,.62],[-195,.82],[0]]},
+ thrust:{ua:[[0],[40,.3],[-82,.58],[-82,.7],[0]],fa:[[0],[-100,.3],[-4,.58],[-4,.7],[0]],wp:[[0],[-95,.3],[-240,.58],[-240,.7],[0]]},
+ parry:{ua:[[0],[-110,.3],[-110,.7],[0]],fa:[[0],[-40,.3],[-40,.7],[0]],wp:[[0],[-115,.3],[-115,.7],[0]]},
+ cast:{ua:[[0],[-150,.35],[-150,.75],[0]],fa:[[0],[-20,.35],[-20,.75],[0]],wp:[[0],[-215,.35],[-215,.75],[0]]}};
 const ARC={head:-112,chest:-82,belly:-62,legs:-38},THR={head:-112,chest:-86,belly:-70,legs:-50};
 let curZ=null;
 const PA=(side,c)=>side?side.querySelectorAll('svg>g .'+c):[];
@@ -1356,7 +1356,7 @@ function soul(side){const ar=$('#arena');if(!ar||RM)return;const b=box(side,ar);
  p.animate([{transform:`translate(${x}px,${y}px)`,opacity:0},{opacity:.9,offset:.2},{transform:`translate(${x+(Math.random()-.5)*40}px,${y-120-Math.random()*60}px)`,opacity:0}],{duration:1400+Math.random()*600,delay:i*60,easing:'ease-out'}).finished.then(()=>p.remove())}}
 function victory(side){if(!side||RM)return;const v=side.querySelector('svg');burst(side,'head','#ffd36a',14,1);
  if(side.dataset.w==='1'){A(P(side,'hd'),KR([[0],[-38,.3],[-38,.85],[0]]),{duration:1300});A(P(side,'tl'),KR([[0],[-30,.2],[25,.4],[-30,.6],[25,.8],[0]]),{duration:1300})}
- else{AA(side,'ua',KR([[0],[-150,.3],[-140,.6],[-155,.85],[-150]]),{duration:1300,fill:'forwards'});A(P(side,'wp'),KR([[0],[-175,.3],[-170,.6],[-175]]),{duration:1300,fill:'forwards'});A(P(side,'fa'),KR([[0],[-20,.3],[-10,.6],[-20]]),{duration:1300,fill:'forwards'});A(P(side,'hd'),KR([[0],[-10,.3],[-10,1]]),{duration:1300,fill:'forwards'})}
+ else{AA(side,'ua',KR([[0],[-150,.3],[-140,.6],[-155,.85],[-150]]),{duration:1300,fill:'forwards'});A(P(side,'wp'),KR([[0],[-230,.3],[-225,.6],[-230]]),{duration:1300,fill:'forwards'});A(P(side,'fa'),KR([[0],[-20,.3],[-10,.6],[-20]]),{duration:1300,fill:'forwards'});A(P(side,'hd'),KR([[0],[-10,.3],[-10,1]]),{duration:1300,fill:'forwards'})}
  A(v,[{transform:'none'},{transform:'translateY(-9%) scale(.96,1.05)',offset:.25},{transform:'translateY(0) scale(1.05,.95)',offset:.45},{transform:'none',offset:.6},{transform:'none'}],{duration:1100,easing:'ease-out'})}
 function intro(){if(RM||!F)return;const ps=$('#me'),es=$('#foe');if(!ps||!es)return;busy=true;
  [[ps,-1],[es,1]].forEach(([sd,from])=>{const v=sd.querySelector('svg');A(v,[{transform:`translateX(${from*120}%)`,opacity:.2},{transform:`translateX(${from*30}%)`,opacity:1,offset:.6},{transform:'none'}],{duration:850,easing:'ease-out'});
