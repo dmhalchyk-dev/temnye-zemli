@@ -1,0 +1,2 @@
+const __K=window.__K||60;{const st=window.setTimeout.bind(window);window.setTimeout=(f,t,...a)=>st(f,(t||0)/__K,...a);const an=Element.prototype.animate;Element.prototype.animate=function(k,o){const a=an.call(this,k,o);try{a.playbackRate=__K}catch(e){}return a};
+const D0=Date;class FD extends D0{constructor(...a){if(a.length)super(...a);else super(D0.now()+(window.__off||0))}static now(){return D0.now()+(window.__off||0)}}window.Date=FD;window.__realNow=()=>D0.now();}
