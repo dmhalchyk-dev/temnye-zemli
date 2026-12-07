@@ -1124,7 +1124,9 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.9 · тест';
+const VER='0.9.1 · тест',SWV='tz-v27';
+const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
+function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
 function respec(){const ks=['str','agi','acc','vit'],tot=ks.reduce((a,k)=>a+S[k],0);let base=0;ks.forEach(k=>{S[k]=5+2*(S.scr[k]||0);base+=S[k]});S.pts+=Math.max(0,tot-base);S.hp=Math.min(S.hp,maxHp())}
 const RULES=()=>`<details class="rules"><summary>Как устроен бой</summary>
@@ -1140,13 +1142,13 @@ let codeOpen=0,codeMsg='';
 function settingsCard(){const code=codeOpen===1?btoa(unescape(encodeURIComponent(JSON.stringify(S)))):'';
  return `<div class="card"><h3 style="font-size:20px">Сохранение и помощь</h3>
  <p class="mut" style="margin:6px 0 10px">Игра хранит прогресс в этом браузере. Если очистишь его или сменишь телефон, перенеси героя кодом сохранения.</p>
- <div class="bcol2"><button id="svx">Код сохранения</button><button id="svi">Загрузить код</button><button id="bug">Отчёт об ошибке</button></div>
+ <div class="bcol2"><button id="svx">Код сохранения</button><button id="svi">Загрузить код</button><button id="bug">Отчёт об ошибке</button>${CANUPD?'<button id="updnow">Обновить игру</button>':''}</div>
  ${codeOpen===1?`<textarea id="svcode" class="code" readonly>${code}</textarea><p class="mut" style="margin:4px 0 0">Скопируй этот текст и сохрани в заметках. Код целиком переносит героя.</p><button id="svcopy" style="margin-top:8px">Скопировать</button>`:''}
  ${codeOpen===2?`<textarea id="svin" class="code" placeholder="Вставь код сохранения"></textarea><p class="mut" style="margin:4px 0 0">Текущий герой будет заменён героем из кода.</p><button id="svload" class="pri" style="margin-top:8px">Загрузить героя</button>`:''}
  ${codeOpen===3?`<textarea id="bugtx" class="code" placeholder="Что случилось? Что ты делал перед этим?"></textarea><button id="bugcopy" style="margin-top:8px">Скопировать отчёт</button><p class="mut" style="margin:4px 0 0">К твоему тексту добавится версия игры, устройство и состояние героя. Отправь отчёт разработчику в мессенджере.</p>`:''}
  ${codeMsg?`<p style="margin:8px 0 0;color:var(--acc)">${codeMsg}</p>`:''}
  <div class="optz"><h4 style="margin:12px 0 6px">Анимация</h4>${[['noshake','Тряска экрана и приближение',1],['noflash','Вспышки при крите',1],['rm','Короткие анимации',0]].map(([k,n,inv])=>{const on=inv?!opt(k):!!opt(k);return `<label class="row" style="gap:10px;margin:6px 0"><span class="sp">${n}</span><button data-opt="${k}" class="tg${on?' on':''}" aria-pressed="${on}">${on?'Вкл':'Выкл'}</button></label>`}).join('')}${RM_OS?'<p class="mut" style="margin:4px 0 0">В настройках телефона включено уменьшение движения, анимации и так короткие.</p>':''}</div>
- ${RULES()}<p class="mut" style="margin:10px 0 0;font-size:12px">Версия ${VER}</p></div>`}
+ ${RULES()}<p class="mut" style="margin:10px 0 0;font-size:12px">Версия ${VER}${window.__newv?' · на сервере есть новая, нажми «Обновить игру»':''}</p></div>`}
 function copyTx(t){try{navigator.clipboard.writeText(t).then(()=>{codeMsg='Скопировано.';render()},()=>{codeMsg='Не вышло скопировать сами: выдели текст и скопируй вручную.';render()})}catch(e){codeMsg='Выдели текст и скопируй вручную.';render()}}
 function newbieCard(){if(S.tut>=3&&S.lv>3||S.tutX)return '';
  return `<div class="card newb"><h3 style="font-size:20px">Первые шаги</h3><ol>
@@ -1479,7 +1481,7 @@ document.addEventListener('click',ev=>{
   if(t.id==='dgnext'&&S.dun){if(S.dun.ev)S.dun.ev=null;const l=LOC.find(x=>x.id===S.dun.loc),[id,e]=dgEnemy(l,S.dun.f);F=null;startFight(id,l.id,e,S.dun.f);window.scrollTo(0,0);return}
   if(t.id==='dgquit'){S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Ты выбрался из подземелья. Сундук остался внизу.';save();render();return}
   if(t.id==='flee'){if(Math.random()<.6){if(F.dg)S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Тебе удалось сбежать.';render();return}return turn('flee')}
-  if(t.id==='done'){const w=F.end.w,ar=F.end.arena;curLoc=F.loc;F=null;if(window.__upd){save();location.reload();return}scr=ar?'arena':w?'loc':'city';save();render();window.scrollTo(0,0)}return}
+  if(t.id==='done'){const w=F.end.w,ar=F.end.arena;curLoc=F.loc;F=null;if(window.__upd){save();window.__newv?hardUpd():location.reload();return}scr=ar?'arena':w?'loc':'city';save();render();window.scrollTo(0,0)}return}
  if(d.go){scr=d.go;resetArm=false;bagArm=false;tryOn=null;render();window.scrollTo(0,0);return}
  if(t.id==='spin'){spin();return}
  if(t.id==='arref'){S.ar.opp=null;save();render();return}
@@ -1528,6 +1530,7 @@ document.addEventListener('click',ev=>{
  else if(t.id==='resp'){const c=respCost();if(S.cu>=c){S.cu-=c;respec();S.respN++;msg=`Очки сброшены: свободно ${S.pts}. Раздай их заново.`}}
  else if(t.id==='svx'){codeOpen=codeOpen===1?0:1;codeMsg=''}
  else if(t.id==='svi'){codeOpen=codeOpen===2?0:2;codeMsg=''}
+ else if(t.id==='updnow'){save();hardUpd()}
  else if(t.id==='bug'){codeOpen=codeOpen===3?0:3;codeMsg=''}
  else if(t.id==='svcopy'){const ta=$('#svcode');if(ta){ta.select();copyTx(ta.value)}return}
  else if(t.id==='bugcopy'){const tx=($('#bugtx')||{}).value||'';copyTx(`Тёмные Земли ${VER}\n${tx}\n---\nГерой: ${S.name}, ${S.lv} ур., класс ${CL[cc()].n}, рейтинг ${S.ar.r}\nЭкран: ${scr}\nУстройство: ${navigator.userAgent}\nВещи: ${Object.values(S.eq).filter(Boolean).join(', ')}`);return}
@@ -1539,6 +1542,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('click',()=>{if(S)music(F?F.loc:'city')});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='nm')$('#start').click()});
 load();render();
+if(CANUPD){let lastChk=0;const chk=()=>{const now=Date.now();if(now-lastChk<5*60*1000)return;lastChk=now;fetch('sw.js?'+now,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/VERSION\s*=\s*'([^']+)'/);if(!m||m[1]===SWV)return;window.__newv=m[1];let tried='';try{tried=sessionStorage.getItem('tzu')||''}catch(e){}if(tried===m[1]||F){if(F)window.__upd=1;return}try{sessionStorage.setItem('tzu',m[1])}catch(e){}save();hardUpd()}).catch(()=>{})};chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
 if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol)){try{navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000)}).catch(()=>{});const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=1;if(!F){save();location.reload()}else{msg='Вышло обновление игры. Оно включится после этого боя.';window.__upd=1}})}catch(e){}}
 }
 </script>
