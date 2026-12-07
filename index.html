@@ -142,6 +142,8 @@ input{font:16px Rubik,sans-serif;width:100%;min-height:48px;padding:10px 14px;bo
 .ov{position:absolute;pointer-events:none;z-index:6}
 .pt{position:absolute;left:0;top:0;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;z-index:7}
 .ring{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;z-index:3;border:4px solid}
+.frow{display:flex;gap:8px;margin-top:10px}.frow>button{flex:1}.autob{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;background:#1c2a44;border:1px solid #3a5a8a;color:var(--ink);font-weight:600}.autob span{font-size:12.5px;font-weight:400;color:var(--mut)}.autob.on{background:#3a2a10;border-color:var(--acc);color:var(--acc)}
+.fleeb{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;background:#1c2a44;border:1px dashed #4a6a9a;color:var(--ink);font-weight:600}.fleeb span{font-size:12.5px;font-weight:400;color:var(--mut)}.fleeb.sure{border:1px solid var(--grn);color:var(--grn)}.fleeb.sure span{color:#9fe8b8}
 .flee{background:none;border:0;color:var(--mut);font-size:14px;min-height:36px;padding:4px 8px;text-decoration:underline}
 </style>
 <style>
@@ -1186,7 +1188,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.10.2 · тест',SWV='tz-v30';
+const VER='0.10.3 · тест',SWV='tz-v31';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1251,7 +1253,7 @@ function hero(){const p=pst(),c=cc(),st=[['str','Сила','+1 к урону з�
  <div class="card"><div class="row"><span class="mut sp">Начать заново: прогресс удалится</span><button id="reset">${resetArm?'Точно удалить?':'Сбросить'}</button></div></div>`}
 
 /* ================= БОЙ ================= */
-function startFight(id,loc,eo,dgf){const e=eo||EN[id],c=cc(),dbuff=dgf&&S.dun?S.dun.buff||0:0;if(e.bot){S.ar.hp0=S.hp;S.hp=maxHp()}F={id,e,loc,dbuff,dg:dgf||0,hp:e.hp,atk:null,blk:null,cd:0,ult:0,bast:0,evd:0,chg:null,sim:0,log:[],turn:1,last:null,end:null,st:{p:{bleed:0,poison:0,rip:0,sec:0},e:{bleed:0,poison:0,rip:0}}};
+function startFight(id,loc,eo,dgf){autoF=false;const e=eo||EN[id],c=cc(),dbuff=dgf&&S.dun?S.dun.buff||0:0;if(e.bot){S.ar.hp0=S.hp;S.hp=maxHp()}F={id,e,loc,dbuff,dg:dgf||0,hp:e.hp,atk:null,blk:null,cd:0,ult:0,bast:0,evd:0,chg:null,sim:0,log:[],turn:1,last:null,end:null,st:{p:{bleed:0,poison:0,rip:0,sec:0},e:{bleed:0,poison:0,rip:0}}};
  F.adv=c==='none'?'У тебя нет класса и его бонусов.':BEATS[CL[c].r]===e.r?'Твой класс сильнее этого врага.':BEATS[e.r]===CL[c].r?'Этот враг сильнее твоего класса. Будь осторожен.':'Силы примерно равны.';
  F.log.unshift(`<p>${dgf?`<b class="g">Подземелье, этаж ${dgf} из 5.</b> `:''}${e.bot?'<b class="g">Арена!</b> ':''}${e.boss?'<b class="r">Босс!</b> ':''}Перед тобой <b>${esc(e.n)}</b>, ${e.lv} уровень. Выбери, что закрыть блоком и куда бить.</p>`);render()}
 const zIcon=z=>`<svg viewBox="0 0 12 22"><circle cx="6" cy="3" r="2.6" fill="${z==='head'?'currentColor':'#ffffff40'}"/><rect x="2.5" y="6.5" width="7" height="5" rx="1.5" fill="${z==='chest'?'currentColor':'#ffffff40'}"/><rect x="3" y="12" width="6" height="3.5" rx="1" fill="${z==='belly'?'currentColor':'#ffffff40'}"/><rect x="3" y="16" width="2.6" height="6" rx="1" fill="${z==='legs'?'currentColor':'#ffffff40'}"/><rect x="6.4" y="16" width="2.6" height="6" rx="1" fill="${z==='legs'?'currentColor':'#ffffff40'}"/></svg>`;
@@ -1268,7 +1270,8 @@ ${S.tut<3&&!F.end?`<div class="coach" id="coach">${coachTxt()}</div>`:''}
  ${c.ul?`<button id="ult" class="ultb${F.ult>=100?' rdy':''}" style="--u:${F.ult}%;--uc:${c.uc}" ${ready&&F.ult>=100?'':'disabled'} title="${c.ul}: ${c.ud}"><b>${c.ul}</b><span>${F.ult>=100?'готово!':`заряд ${F.ult} из 100`}</span></button>`:''}
  <div class="ctrl"><div class="pan bk"><div class="tag" id="tb">Блок: ${F.blk?ZN[F.blk]:'выбери'}</div><div class="zb">${Z.map(z=>`<button data-b="${z}" class="${F.blk===z?'on':''}">${zIcon(z)}${ZN[z]}</button>`).join('')}</div></div>
  <div class="pan ak"><div class="tag" id="ta">Удар: ${F.atk?ZN[F.atk]:'выбери'}</div><div class="zb">${Z.map(z=>`<button data-a="${z}" class="${F.atk===z?'on':''}">${zIcon(z)}${ZN[z]}</button>`).join('')}</div></div></div>
- <div class="info" role="status">${(mcI(),F.bar>0)?`<b style="color:#7fffd8">Щит: ${F.bar}. Он поглощает урон. Навык или суперприём разбивает его сразу.</b><br>`:''}${F.mn?`<b style="color:#ffb46a">${F.mn.n}: ${F.mn.hp} из ${F.mn.mx} здоровья. Слуга закрывает хозяина собой и бьёт тебя каждый ход.</b><br>`:''}${F.turn>20?`<b style="color:#ffb46a">Изнурение: бой затянулся. Урон обеих сторон ×${fatg().toFixed(2).replace(/0$/,'')}, броня держит хуже${F.turn>30?', регенерация не действует':', регенерация вдвое слабее'}.</b><br>`:''}${F.chg?`<b style="color:#ff8f84">${e.n} целится в ${ZA[F.chg]}! Сокрушительный удар ×1.7: поставь туда блок.</b><br>`:''}${F.bast>0?`<b style="color:#ffd36a">Бастион: ещё ${F.bast} ${F.bast>1?'удара':'удар'} врага вдвое слабее.</b><br>`:''}${F.evd?'<b style="color:#cdb2ff">Смертельная метка: следующий удар врага пройдёт мимо.</b><br>':''}${F.dg?`<b style="color:var(--acc)">Подземелье · этаж ${F.dg} из 5</b><br>`:''}${e.bot?`<b style="color:var(--acc)">Арена</b> · ${cname(e.cls)}, рейтинг ${e.rt}<br>`:''}<div class="row"><span class="sp">${F.adv}</span>${e.bot?'':`<button class="flee" id="flee">${F.dg?'Покинуть подземелье':'Сбежать'}</button>`}</div>
+ ${F.end?'':`<div class="frow"><button id="auto" class="autob${autoF?' on':''}">${autoF?'Остановить автобой':'Автобой'}<span>${autoF?'герой бьётся сам':'герой сам выберет удар, блок и зелья'}</span></button>`}${e.bot||F.end?'':`<button id="flee" class="fleeb${fleeCh()>=100?' sure':''}">${F.dg?'Покинуть подземелье':'Сбежать из боя'}<span>${fleeCh()>=100?'враг выдохся, уйдёшь наверняка':`шанс ${fleeCh()} из 100, при неудаче враг ударит`}</span></button>`}${F.end?'':'</div>'}
+ <div class="info" role="status">${(mcI(),F.bar>0)?`<b style="color:#7fffd8">Щит: ${F.bar}. Он поглощает урон. Навык или суперприём разбивает его сразу.</b><br>`:''}${F.mn?`<b style="color:#ffb46a">${F.mn.n}: ${F.mn.hp} из ${F.mn.mx} здоровья. Слуга закрывает хозяина собой и бьёт тебя каждый ход.</b><br>`:''}${F.turn>20?`<b style="color:#ffb46a">Изнурение: бой затянулся. Урон обеих сторон ×${fatg().toFixed(2).replace(/0$/,'')}, броня держит хуже${F.turn>30?', регенерация не действует':', регенерация вдвое слабее'}.</b><br>`:''}${F.chg?`<b style="color:#ff8f84">${e.n} целится в ${ZA[F.chg]}! Сокрушительный удар ×1.7: поставь туда блок.</b><br>`:''}${F.bast>0?`<b style="color:#ffd36a">Бастион: ещё ${F.bast} ${F.bast>1?'удара':'удар'} врага вдвое слабее.</b><br>`:''}${F.evd?'<b style="color:#cdb2ff">Смертельная метка: следующий удар врага пройдёт мимо.</b><br>':''}${F.dg?`<b style="color:var(--acc)">Подземелье · этаж ${F.dg} из 5</b><br>`:''}${e.bot?`<b style="color:var(--acc)">Арена</b> · ${cname(e.cls)}, рейтинг ${e.rt}<br>`:''}<div class="row"><span class="sp">${F.adv}</span></div>
  <div class="chipz"><span>${ROLE[e.r].n}: ${ROLE[e.r].d}</span><span>броня ${e.ar}</span><span>уворот ${e.uv}</span><span>точность ${e.acc}</span><span>блок ${e.bl}</span><span>крит ${e.kr}</span></div>
  ${Object.keys(pf).length||e.fx||dt.length?`<div class="fxl">${Object.keys(pf).length?'Твои эффекты: '+Object.keys(pf).map(f=>FXD[f].n+(f==='rage'?` (+${Math.min(F.turn,5)*pf.rage})`:'')).join(', ')+'<br>':''}${e.fx?'У врага: '+Object.keys(e.fx).map(f=>FXD[f].n).join(', ')+'<br>':''}${dt.join(', ')}</div>`:''}
  <div class="mut" style="font-size:12px;margin-top:6px">Голова ×1.25 урона, живот ×1.1, ноги ×0.85. Удар в закрытую зону гасится, если не пробить блок точностью или критом.</div></div>
@@ -1278,6 +1281,13 @@ function syncCtrl(){const r=F.atk&&F.blk;
  $('#ta').textContent='Удар: '+(F.atk?ZN[F.atk]:'выбери');$('#tb').textContent='Блок: '+(F.blk?ZN[F.blk]:'выбери');
  $('#hit').disabled=!r;$('#skill').disabled=!(r&&!F.cd&&CL[cc()].sk);$('#pot').disabled=!((S.pot||S.big)&&F.blk);const u=$('#ult');if(u)u.disabled=!(r&&F.ult>=100);const co=$('#coach');if(co){co.innerHTML=coachTxt();const bk=$('.pan.bk'),ak=$('.pan.ak');bk&&bk.classList.toggle('hl',!F.blk);ak&&ak.classList.toggle('hl',!!F.blk&&!F.atk)}}
 const mcI=()=>{if(F&&F.mc===undefined){const m=EMEC[F.id]||(F.e.wk?EMEC[wbNow()[0]]:null)||0;F.mc=m;F.bar=m&&m.bar?R0(F.e.hp*m.bar.v):0;F.barT=0;F.mn=null;F.mnT=m&&m.sum?2-m.sum.every:0}};
+let autoF=false;
+// автобой: блок туда, куда враг готовит сокрушительный удар, иначе наугад; против боссов не повторять прошлую зону удара; зелье при трети здоровья
+function autoStep(){if(!autoF)return;if(!F||F.end){autoF=false;return}if(busy){setTimeout(autoStep,120);return}
+ const c=cc(),mh=maxHp();F.blk=F.chg||pick(Z);F.atk=pick(F.e.boss&&F.last?Z.filter(z=>z!==F.last):Z);
+ const m=S.hp<mh*.3&&(S.pot||S.big)?'pot':F.ult>=100&&CL[c].ul?'ult':!F.cd&&CL[c].sk?'skill':'hit';
+ turn(m);setTimeout(autoStep,300)}
+const fleeCh=()=>F&&F.turn>=15?100:60;
 const fatg=()=>F&&F.turn>20?Math.min(3,1+(F.turn-20)*.08):1;
 function strike(att,def,z,blk,o){
  if(!o.sure&&Math.random()*100<cl(5+(def.uv-att.acc)*1.5,3,def.uvc||60))return {d:0,t:'увернулся'};
@@ -1546,12 +1556,13 @@ document.addEventListener('click',ev=>{
  if(t.id==='start'){const n=($('#nm').value||'').trim()||'Безымянный';
   S={name:n,lv:1,exp:0,cu:150,dia:0,str:5,agi:5,acc:5,vit:5,pts:0,hp:0,eq:startEq(),own:['nw0','rag','berserkw0','roguew0','guardw0'],pot:2,big:0,q:0,qc:0,tal:[],nq:{},nc:{},bty:null,st:{k:0,cr:0,bl:0,dg:0,bs:0,ern:0,aw:0,dc:0,upmax:0},hq:{s:0,acc:0,base:0},perm:{},up:{},ar:{r:1000,w:0,l:0,opp:null},dun:null,wh:'',ach:{},tut:0,scr:{},respN:0,opt:{}};S.hp=maxHp();save();render();return}
  if(F){if(d.a&&!F.end){F.atk=d.a;return syncCtrl()}if(d.b&&!F.end){F.blk=d.b;return syncCtrl()}
+  if(t.id==='auto'){autoF=!autoF;if(autoF)autoStep();else{const b=$('#auto');if(b){b.classList.remove('on');b.firstChild.textContent='Автобой'}}return}
   if(busy)return;
   if(t.id==='hit')return turn('hit');if(t.id==='skill')return turn('skill');if(t.id==='ult')return turn('ult');if(t.id==='pot')return turn('pot');
   if(t.id==='dgnext'&&S.dun&&S.dun.ev&&!S.dun.ev.done){curLoc=F.loc;F=null;scr='dgev';save();render();window.scrollTo(0,0);return}
   if(t.id==='dgnext'&&S.dun){if(S.dun.ev)S.dun.ev=null;const l=LOC.find(x=>x.id===S.dun.loc),[id,e]=dgEnemy(l,S.dun.f);F=null;startFight(id,l.id,e,S.dun.f);window.scrollTo(0,0);return}
   if(t.id==='dgquit'){S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Ты выбрался из подземелья. Сундук остался внизу.';save();render();return}
-  if(t.id==='flee'){if(Math.random()<.6){if(F.dg)S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Тебе удалось сбежать.';render();return}return turn('flee')}
+  if(t.id==='flee'){if(Math.random()*100<fleeCh()){if(F.dg)S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Тебе удалось сбежать.';render();return}return turn('flee')}
   if(t.id==='done'){const w=F.end.w,ar=F.end.arena;curLoc=F.loc;F=null;if(window.__upd){save();window.__newv?hardUpd():location.reload();return}scr=ar?'arena':w?'loc':'city';save();render();window.scrollTo(0,0)}return}
  if(d.go){scr=d.go;resetArm=false;bagArm=false;tryOn=null;render();window.scrollTo(0,0);return}
  if(t.id==='spin'){spin();return}
