@@ -1371,7 +1371,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  else if(cat==='lg')body=legForge();
  else if(cat==='p')body=scrolls()+`<div class="it"><div class="ico" style="--rc:#3fae7a"><svg viewBox="-30 -30 60 60"><path d="M-6 -18 h12 v8 q12 6 12 18 a18 18 0 0 1 -36 0 q0 -12 12 -18z" fill="#c2303a" stroke="#e8e0d0" stroke-width="2"/><rect x="-7" y="-23" width="14" height="6" rx="2" fill="#8a6238"/></svg></div><div class="sp"><b>Зелье лечения</b><span class="st2">+${potH()} здоровья · у тебя ${S.pot}</span></div><button data-buy="pot" ${S.cu<60?'disabled':''}>${money(60,1)}</button></div>
   <div class="it"><div class="ico" style="--rc:#b98cff"><svg viewBox="-30 -30 60 60"><path d="M-6 -18 h12 v8 q12 6 12 18 a18 18 0 0 1 -36 0 q0 -12 12 -18z" fill="#f09a2a" stroke="#ffe7a0" stroke-width="2"/><rect x="-7" y="-23" width="14" height="6" rx="2" fill="#8a6238"/><circle cy="6" r="18" fill="#ffb84a" opacity=".3" class="glw"/></svg></div><div class="sp"><b style="color:var(--leg)">Эликсир феникса</b><span class="st2">полное здоровье · у тебя ${S.big}</span></div><button data-buy="big" ${S.dia<1?'disabled':''}>${coin('d',1,1)}</button></div>
-  <div class="it"><div class="ico" style="--rc:#3a85ff"><svg viewBox="-30 -30 60 60"><path d="M0 -20 L16 -4 L0 20 L-16 -4Z" fill="#5ee0f0" stroke="#e8fdff" stroke-width="2"/><path d="M-16 -4 H16 M0 -20 L-6 -4 L0 20 L6 -4Z" stroke="#137a98" stroke-width="1.2" fill="none"/></svg></div><div class="sp"><b>Обмен алмаза</b><span class="st2">1 алмаз на 100 золота</span></div><button data-buy="ex" ${S.dia<1?'disabled':''}>Обменять</button></div>`;
+  <div class="it"><div class="ico" style="--rc:#3a85ff"><svg viewBox="-30 -30 60 60"><path d="M0 -20 L16 -4 L0 20 L-16 -4Z" fill="#5ee0f0" stroke="#e8fdff" stroke-width="2"/><path d="M-16 -4 H16 M0 -20 L-6 -4 L0 20 L6 -4Z" stroke="#137a98" stroke-width="1.2" fill="none"/></svg></div><div class="sp"><b>Обмен алмаза</b><span class="st2">1 алмаз на 50 золота</span></div><button data-buy="ex" ${S.dia<1?'disabled':''}>Обменять</button></div>`;
  else body=lst.map(([k,i])=>{const own=S.own.includes(k),lo=S.lv<i.lv,can=i.dia?S.dia>=i.dia:S.cu>=i.cu,on=Object.values(S.eq).includes(k);
   return `<div class="it${tryOn===k?' try':''}" data-try="${k}" style="cursor:pointer">${icb(k,i)}<div class="sp"><button class="nmi" data-try="${k}">${iname(i)}${i.L?' <span style="color:var(--leg);font-size:12px">★ легенда</span>':''}</button>${statTxt(i)}${setTag(k)}${i.lv>1?`<span class="st2" style="color:${lo?'#ff8f84':'var(--mut)'}">нужен ${i.lv} уровень</span>`:''}</div>
   ${own?(on?'<span class="mut">надето</span>':`<button data-eq="${k}">Надеть</button>`):`<button data-buy="${k}" ${lo||!can?'disabled':''} class="${i.L?'pri':''}">${price(i)}</button>`}</div>`}).join('')||'<p class="mut">Здесь пусто.</p>';
@@ -1379,7 +1379,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.14.2 · тест',SWV='tz-v38';
+const VER='0.14.3 · тест',SWV='tz-v39';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1828,7 +1828,7 @@ document.addEventListener('click',ev=>{
  if(d.cat){cat=d.cat;tryOn=null;render();return}
  if(d.scl){scl=d.scl;render();return}
  if(d.buy){const b=d.buy;
-  if(b==='pot'){if(S.cu>=60){S.cu-=60;S.pot++}}else if(b==='big'){if(S.dia>=1){S.dia--;S.big++}}else if(b==='ex'){if(S.dia>=1){S.dia--;S.cu+=1000000;msg=`Алмаз обменян на ${money(1000000,1)}.`}}
+  if(b==='pot'){if(S.cu>=60){S.cu-=60;S.pot++}}else if(b==='big'){if(S.dia>=1){S.dia--;S.big++}}else if(b==='ex'){if(S.dia>=1){S.dia--;S.cu+=500000;msg=`Алмаз обменян на ${money(500000,1)}.`}}
   else{const i=I[b];const ok=i.dia?S.dia>=i.dia:S.cu>=i.cu;if(ok&&S.lv>=i.lv&&!S.own.includes(b)){i.dia?S.dia-=i.dia:S.cu-=i.cu;S.own.push(b);sfx('buy');tryOn=null;const was=cc();msg=`Куплено: ${iname(i)}. `+wear(b);const now=cc();if(now!==was)msg+=` Теперь ты ${cname(now)}.`}}}
  else if(d.lcraft){const k=d.lcraft,c=lshCost(k);if(I[k]&&I[k].L&&(S.lsh||0)>=c&&S.lv>=I[k].lv&&!S.own.includes(k)){S.lsh-=c;S.own.push(k);msg=`Выковано: ${iname(I[k])}. `+wear(k);sfx('lvl')}}
  else if(d.tal){const [ri,id]=d.tal.split(':'),row=TAL[+ri];if(row&&S.lv>=row.lv&&!S.tal[ri]&&row.o.some(o=>o[0]===id)){S.tal[ri]=id;S.hp=Math.min(S.hp,maxHp());msg=`Талант выбран: <b style="color:var(--acc)">${I[id].n}</b>.`;sfx('lvl')}}
