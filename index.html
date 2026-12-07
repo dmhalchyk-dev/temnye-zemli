@@ -213,6 +213,14 @@ details.rules{margin-top:12px;border-top:1px solid #ffffff14;padding-top:10px}de
 .wb{border-color:#ff7a3a66}.wb.rdy{box-shadow:0 0 0 1px #ff7a3a55,0 8px 30px #ff5a2a22}.dly{border-color:#f4b94255}
 .setc{border-color:#f4b94244}.setl{font-weight:600}
 .tg{min-width:64px}.tg.on{background:var(--acc);color:#0b1220;border-color:var(--acc)}
+.icb{all:unset;cursor:pointer;display:block;border-radius:12px}.icb:focus-visible{outline:2px solid var(--acc)}
+.iov{position:fixed;inset:0;background:rgba(5,9,16,.72);display:flex;align-items:flex-end;justify-content:center;z-index:30;padding:12px;backdrop-filter:blur(3px)}.iov.an{animation:fd .2s ease-out}
+.icard{width:100%;max-width:460px;max-height:86vh;overflow:auto;position:relative;border-color:var(--rc);box-shadow:0 0 0 1px var(--rc),0 -10px 40px #0008;margin-bottom:calc(8px + env(safe-area-inset-bottom));background:var(--card,#16233a)}.icard.an{animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.ix{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;border-radius:50%}
+.ist{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px}.ist div{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff12;padding:4px 0}.ist span{color:var(--mut)}.ist b{font-size:17px}
+.isec{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff14;font-size:15px}.ifx{display:flex;flex-direction:column;margin:4px 0}.ifx b{color:#cdb2ff}
+.ibtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ibtn button{flex:1 1 45%}
 .flash{position:absolute;inset:0;pointer-events:none;z-index:8;mix-blend-mode:screen}
 .rays{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(#f4b94230 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);animation:spin 9s linear infinite;z-index:-1;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -728,14 +736,14 @@ function hum(o){const id=++uid,b=o.body||{t:'rag',c1:'#a8987a',c2:'#7a6c52'},k=o
  return `${defs(id,o,b)}<ellipse class="gsh" cx="83" cy="233" rx="${32*k}" ry="4.5" fill="#000" opacity=".45"/>
  <g transform="translate(82 232) scale(${k}) translate(-82 -232)" class="${o.ghost?'ghost':''}" filter="url(#ol${id})"><g class="bd j" style="transform-origin:82px 232px;animation-delay:-${(id%5)*.5}s">
  ${cape?`<g class="cp j" style="transform-origin:76px 70px"><path d="M78 64 Q58 118 50 204 l5 -3 l3 6 l5 -5 l4 7 l5 -6 l4 5 l5 -4 L86 72Z" fill="${cape}"/><path d="M78 64 Q58 118 50 204 l5 -3 l3 6 l5 -5 l4 7 l5 -6 l4 5 l5 -4 L86 72Z" fill="url(#sd${id})"/><path d="M80 70 Q70 120 64 196" stroke="#0003" stroke-width="2" fill="none"/></g>`:''}
- ${arm(72,2,1,off&&off.k==='dagger'?`<g transform="translate(72 141) rotate(30)">${weapon(off,id)}</g>`:'')}
+ ${arm(72,2,1,off&&off.k==='dagger'?`<g class="wp2 j" style="transform-origin:72px 141px"><g transform="translate(72 141) rotate(30)">${weapon(off,id)}</g></g>`:'')}
  ${leg(79,2,1)}
  <g class="tr j" style="transform-origin:82px 130px"><g transform="translate(82 0) scale(1.55 1) translate(-82 0)">${torsoArt(b,id,o)}<path d="${TORSOP}" fill="url(#cy${id})" opacity=".8"/>${amu}</g>
   <g class="hd j" style="transform-origin:83px 64px"><path d="M77.5 56 L89.5 56 L91 71 L76 71Z" fill="${o.skinD}"/><g transform="translate(83 66) scale(1.15) translate(-83 -66)">${head}</g></g>
   ${b.pd?`<ellipse cx="73" cy="73" rx="10.5" ry="8" fill="url(#mt${id})" filter="brightness(.75)"/>`:''}</g>
  ${leg(87,'',0)}
  ${off&&off.k!=='dagger'?`<g transform="rotate(-14 72 73)"><g class="sd j" style="transform-origin:72px 73px"><g transform="translate(94 114) rotate(-6)">${shield(off,id)}</g></g></g>`:''}
- ${arm(92,'',0,`<g transform="translate(92 141) rotate(${o.w&&o.w.k==='axe'?32:18})">${weapon(o.w,id)}</g>`)}
+ ${arm(92,'',0,`<g class="wp j" style="transform-origin:92px 141px"><g transform="translate(92 141) rotate(${o.w&&o.w.k==='axe'?32:18})">${weapon(o.w,id)}</g></g>`)}
  ${b.pd?`<g transform="rotate(-2 92 73)"><g class="ua pdo j" style="transform-origin:92px 73px;pointer-events:none"><ellipse cx="93" cy="73" rx="12.5" ry="9" fill="url(#mt${id})" stroke="${b.c2}" stroke-width="1.4"/><path d="M84 71 Q93 65 102 71" stroke="#fff9" stroke-width="1.4" fill="none"/></g></g>`:''}
  </g></g>`}
 function wolf(o){const id=++uid,c=o.c,c2=o.c2,cl2=o.cl,k=o.k||1;
@@ -768,6 +776,7 @@ function heroLook(eq){const it=s=>eq[s]?I[eq[s]]:null,L=eqItems(eq).find(i=>i.L)
  return {skin:'#efc4a0',skinD:'#c08a63',hair:'#6a3c20',beard:1,eye:'#3a5a7a',body:(it('b')||I.rag).lk,pants:'#3a3326',boots:it('f')?it('f').lk:null,helm:it('h')?it('h').lk:null,w:wu>=7&&!wl.g?{...wl,g:wu>=10?'#ff8a3a':'#ffd36a'}:wl,off:it('o')?it('o').lk:null,amu:it('a')?it('a').lk:null,aura:L?(L.lk.g||'#b06bff'):null}}
 const startEq=()=>({w:'nw0',o:null,h:null,b:'rag',f:null,a:null});
 function portrait(eq){return `<svg viewBox="64 15 45 45" class="still">${hum({...heroLook(eq),aura:null})}</svg>`}
+const icb=(k,i)=>`<button class="icb" data-info="${k}" aria-label="Характеристики: ${I[k].n}">${itemIcon(i||upI(k))}</button>`;
 function itemIcon(it){const id=++uid,lk=it.lk,o={skin:'#d9b08c',skinD:'#a8795a',pants:'#33405a'};let s='';
  if(it.s==='w'||(it.s==='o'&&lk.k==='dagger')){const sc=lk.k==='staff'?.32:lk.k==='dagger'?.62:.42,dy=lk.k==='dagger'?14:lk.k==='staff'?44:34;s=`<g transform="rotate(40) scale(${sc}) translate(0 ${dy})">${weapon(lk,id)}</g>`}
  else if(it.s==='o')s=`<g transform="scale(${lk.k==='tower'?.66:.8})">${shield(lk,id)}</g>`;
@@ -828,9 +837,10 @@ function render(){const app=$('#app');const keep=[...document.querySelectorAll('
  if(sv===scr){const els=[...document.querySelectorAll('.tabs,.seg')];els.forEach((e,i)=>{if(keep[i])e.scrollLeft=keep[i];const on=e.querySelector('.on');if(on){const l=on.offsetLeft-e.offsetLeft,r=l+on.offsetWidth;if(l<e.scrollLeft)e.scrollLeft=l-12;else if(r>e.scrollLeft+e.clientWidth)e.scrollLeft=r-e.clientWidth+12}})}}
 function _render(){syncRM();const app=$('#app');
  if(!S){app.innerHTML=create();enter('create');return}
+ if(infoK&&infoCtx!=='shop'&&!(S.own.includes(infoK)||Object.values(S.eq).includes(infoK)))infoK=null;
  if(F){app.innerHTML=top()+`<div class="wrap">${fight()}</div>`+(F.end?endPanel():'');enter('fight');if(!F.intro){F.intro=1;requestAnimationFrame(intro)}if(F.end&&!F.end.shown){F.end.shown=1;celebrate()}return}
  const body={city,map,shop,hero,loc,arena,bag,quests}[scr]();
- app.innerHTML=top()+`<div class="wrap">${msg?`<div class="card msg">${msg}</div>`:''}${body}</div>`+nav();msg='';enter(scr)}
+ app.innerHTML=top()+`<div class="wrap">${msg?`<div class="card msg">${msg}</div>`:''}${body}</div>`+nav()+(infoK?itemCard():'');msg='';enter(scr)}
 function celebrate(){const e=F.end;if(!e.w)return;sfx('win');if(e.lv)setTimeout(()=>sfx('lvl'),450);
  const c=$('.over .card'),tg=$('.purse .cn');if(!c||!tg||RM)return;const a=c.getBoundingClientRect(),b=tg.getBoundingClientRect();
  for(let i=0;i<9;i++){const d=document.createElement('div');d.className='coinf';document.body.appendChild(d);const x0=a.left+a.width/2+(Math.random()-.5)*80,y0=a.top+40+Math.random()*30,mx=x0+(Math.random()-.5)*160,my=y0-60-Math.random()*60;
@@ -949,9 +959,9 @@ function achCard(){return `<div class="card"><div class="row"><h3 style="font-si
 /* ---------- заточка ---------- */
 function forge(){const ks=[...new Set(Object.values(S.eq).filter(Boolean).concat(S.own))].filter(k=>I[k]&&I[k].s!=='t'&&k!=='rag'&&k!=='nw0');
  return `<div class="mut" style="padding:8px 0 4px">Заточка у кузнеца навсегда усиливает вещь до +10. Оружие получает урон, доспехи броню, щиты ещё и блок, амулеты выносливость. Чем выше заточка, тем ниже шанс. <b style="color:var(--ink)">При неудаче вещь не ломается</b>, теряются только деньги.</div>`+
- (ks.map(k=>{const i=upI(k),u=upL(k),on=Object.values(S.eq).includes(k);if(u>=10)return `<div class="it">${itemIcon(i)}<div class="sp"><b>${iname(i)}</b><span class="st2">Заточено до предела</span></div></div>`;
+ (ks.map(k=>{const i=upI(k),u=upL(k),on=Object.values(S.eq).includes(k);if(u>=10)return `<div class="it">${icb(k,i)}<div class="sp"><b>${iname(i)}</b><span class="st2">Заточено до предела</span></div></div>`;
   const nx={...I[k]};S.up[k]=u+1;const ni=upI(k);u?S.up[k]=u:delete S.up[k];const gain=I[k].s==='w'?`урон ${i.mn}–${i.mx} → ${ni.mn}–${ni.mx}`:I[k].s==='a'?`выносливость ${i.vit||0} → ${ni.vit}`:`броня ${i.ar||0} → ${ni.ar}${ni.bl&&ni.bl!==i.bl?`, блок ${i.bl} → ${ni.bl}`:''}`,cst=upCost(k);
-  return `<div class="it">${itemIcon(i)}<div class="sp"><b>${iname(i)}</b>${on?' <span class="mut" style="font-size:12px">надето</span>':''}<span class="st2">+${u+1}: ${gain}</span><span class="st2">Шанс ${UPC[u]} из 100</span></div><button data-forge="${k}" ${S.cu>=cst?'':'disabled'}>${money(cst,1)}</button></div>`}).join('')||'<p class="mut">Нет вещей для заточки.</p>')}
+  return `<div class="it">${icb(k,i)}<div class="sp"><b>${iname(i)}</b>${on?' <span class="mut" style="font-size:12px">надето</span>':''}<span class="st2">+${u+1}: ${gain}</span><span class="st2">Шанс ${UPC[u]} из 100</span></div><button data-forge="${k}" ${S.cu>=cst?'':'disabled'}>${money(cst,1)}</button></div>`}).join('')||'<p class="mut">Нет вещей для заточки.</p>')}
 let bagF='all',bagArm=false;
 const oldK=()=>S.own.filter(k=>{if(!canSell(k)||upL(k))return false;const i=I[k],e=S.eq[i.s]&&I[S.eq[i.s]];return e&&(e.L||(e.lv||0)>(i.lv||0)||(e.t||0)>(i.t||0))});
 function upGain(k){const i=upI(k),u=upL(k);S.up[k]=u+1;const ni=upI(k);u?S.up[k]=u:delete S.up[k];
@@ -961,7 +971,7 @@ function cmpEq(k){const i=upI(k),ek=S.eq[I[k].s];if(!ek||ek===k)return '';const 
  if(i.s==='w')add('урон',R0((i.mn+i.mx)/2),R0((e.mn+e.mx)/2));['ar','bl','acc','uv','kr','str','agi','vit'].forEach(s=>add(SN[s],i[s]||0,e[s]||0));
  return d.length?`<span class="st2">Против надетого: ${d.join(', ')}</span>`:''}
 function bagRow(k){const i=upI(k),on=S.eq[I[k].s]===k,u=upL(k),cst=u<10&&I[k].s!=='t'&&k!=='rag'&&k!=='nw0'?upCost(k):0,low=S.lv<(I[k].lv||1);
- return `<div class="it bagit${on?' on':''}">${itemIcon(i)}<div class="sp"><b>${iname(i)}</b>${on?' <span class="eqb">надето</span>':''}<span class="mut" style="font-size:12px"> · ${SLOT[I[k].s]}${I[k].lv?`, ${I[k].lv} ур.`:''}</span>${statTxt(i)}${setTag(k)}${on?'':cmpEq(k)}${low?`<span class="st2" style="color:#ff8f84">Нужен ${I[k].lv} уровень</span>`:''}
+ return `<div class="it bagit${on?' on':''}">${icb(k,i)}<div class="sp"><b>${iname(i)}</b>${on?' <span class="eqb">надето</span>':''}<span class="mut" style="font-size:12px"> · ${SLOT[I[k].s]}${I[k].lv?`, ${I[k].lv} ур.`:''}</span>${statTxt(i)}${setTag(k)}${on?'':cmpEq(k)}${low?`<span class="st2" style="color:#ff8f84">Нужен ${I[k].lv} уровень</span>`:''}
  ${cst?`<span class="st2">Заточка до +${u+1}: ${upGain(k)} · шанс ${UPC[u]} из 100</span>`:u>=10?'<span class="st2" style="color:#ffd36a">Заточено до предела</span>':''}</div>
  <div class="bcol">${on?(['h','f','a','o'].includes(I[k].s)?`<button data-off="${I[k].s}">Снять</button>`:''):`<button data-eq="${k}" ${low?'disabled':''}>Надеть</button>`}${cst?`<button data-forge="${k}" class="frg" ${S.cu>=cst?'':'disabled'}>Заточить ${money(cst,1)}</button>`:''}${canSell(k)?`<button data-sell="${k}" class="sell">Продать ${money(sellP(k),1)}</button>`:''}</div></div>`}
 function bag(){const all=[...new Set(Object.values(S.eq).filter(Boolean).concat(S.own))].filter(k=>I[k]&&k!=='nw0'&&k!=='rag'),ord='wohbfa';
@@ -994,6 +1004,29 @@ function quests(){const city=NPCS.filter(n=>!n.loc),rows=[];const rd=qReadyN();
  ${dailyCard()}${weeklyCard()}
  ${hqSeen()?altarCard():''}
  <div class="card">${rows.join('')||'<p class="mut">Сейчас активных заданий нет. Загляни во вкладку «Все» или подними уровень.</p>'}</div>`}
+let infoK=null,infoCtx='',infoNew=0;
+const bonTxt=o=>{const a=[];['str','agi','acc','vit','ar','bl','uv','kr'].forEach(k=>{if(o[k])a.push(`${SN[k]} +${o[k]}`)});(o.fx||[]).forEach(([f,p])=>a.push(`${FXD[f].n}: ${FXD[f].d(p)}`));return a.join(', ')};
+function itemCard(){const k=infoK,b=I[k];if(!b)return '';const i=upI(k),on=S.eq[b.s]===k,own=on||S.own.includes(k),lo=S.lv<(b.lv||1),u=upL(k),rc=b.L?'#b98cff':RAR[b.t||0];
+ const st=[];if(i.mn)st.push(['Урон',`${i.mn}–${i.mx}`]);['ar','bl','acc','uv','kr','akr','str','agi','vit'].forEach(x=>{if(i[x])st.push([SN[x][0].toUpperCase()+SN[x].slice(1),'+'+i[x]])});
+ const fx=(b.fx||[]).map(([f,p])=>`<div class="ifx"><b>✦ ${FXD[f].n}</b><span>${FXD[f].d(p)}</span></div>`).join('');
+ let set='';if(setTag(k)){const L=!!b.L,c=b.c,ps=(L?SETPL:SETP)[c],has=ps.filter(sl=>{const e=S.eq[sl]&&I[S.eq[sl]];return e&&e.c===c&&(L?e.L:(!e.L&&e.t===b.t))}).length,T=L?cl(Math.ceil(S.lv/2)+1,5,9):b.t;
+  set=`<div class="isec"><div class="row"><b class="sp" style="color:${CL[c].col}">◆ ${setName(c,L,b.t)}</b><span class="mut">надето ${has} из ${ps.length}</span></div><div class="mut" style="margin-top:4px">Вещи: ${ps.map(x=>SLOT[x].toLowerCase()).join(', ')}</div><div style="margin-top:4px;${has>=3?'':'opacity:.6'}">3 вещи: ${bonTxt(SB[c].h(T))}</div><div style="${has>=ps.length?'':'opacity:.6'}">Полный: ${bonTxt(SB[c].f(T))}</div></div>`}
+ const cmp=on?'':cmpEq(k),cst=own&&u<10&&b.s!=='t'&&k!=='rag'&&k!=='nw0'?upCost(k):0,canBuy=!own&&!b.q&&(b.cu||b.dia);
+ const btn=[];
+ if(own&&!on)btn.push(`<button class="pri" data-eq="${k}" ${lo?'disabled':''}>Надеть</button>`);
+ if(on&&['h','f','a','o'].includes(b.s))btn.push(`<button data-off="${b.s}">Снять</button>`);
+ if(cst)btn.push(`<button data-forge="${k}" ${S.cu>=cst?'':'disabled'}>Заточить до +${u+1} · ${money(cst,1)}</button>`);
+ if(own&&!on&&canSell(k))btn.push(`<button data-sell="${k}" class="sell">Продать · ${money(sellP(k),1)}</button>`);
+ if(canBuy)btn.push(`<button class="pri" data-buy="${k}" ${lo||(b.dia?S.dia<b.dia:S.cu<b.cu)?'disabled':''}>Купить · ${b.dia?coin('d',b.dia,1):money(b.cu,1)}</button>`);
+ const an=infoNew?' an':'';infoNew=0;
+ return `<div class="iov${an}" data-infox="1"><div class="card icard${an}" style="--rc:${rc}"><button class="ix" data-infox="1" aria-label="Закрыть">✕</button>
+ <div class="row" style="gap:12px">${itemIcon(i)}<div class="sp"><h3 style="font-size:20px;margin:0">${iname(i)}${b.L?' <span style="color:var(--leg);font-size:13px">★ легенда</span>':''}</h3>
+ <div class="mut">${SLOT[b.s]}${b.c?` · <span style="color:${CL[b.c].col}">${CL[b.c].n}</span>`:' · для всех классов'}${b.L?'':b.t?` · ранг ${b.t}`:''}</div>
+ <div style="color:${lo?'#ff8f84':'var(--mut)'};font-size:14px">${b.lv?`Требуется ${b.lv} уровень`:'Без требований'}${on?' · <b style="color:var(--acc)">надето</b>':own?' · в сумке':''}</div></div></div>
+ <div class="ist">${st.map(([n,v])=>`<div><span>${n}</span><b>${v}</b></div>`).join('')||'<div><span>Без характеристик</span><b>—</b></div>'}</div>
+ ${u?`<div class="mut" style="margin-top:4px">Заточка +${u}: прибавка уже учтена в цифрах.</div>`:''}
+ ${fx?`<div class="isec">${fx}</div>`:''}${set}${cmp?`<div class="isec">${cmp}</div>`:''}
+ <div class="ibtn">${btn.join('')}<button data-infox="1">Закрыть</button></div></div></div>`}
 function city(){const rest=20*S.lv;
  return `<div class="ban">${scene('city')}<div class="tt"><h2>Вейлхольм</h2><div class="mut" style="color:#e8dcc8">Последний город перед Тёмными Землями</div></div></div>
  ${newbieCard()}
@@ -1038,13 +1071,13 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
   <div class="it"><div class="ico" style="--rc:#b98cff"><svg viewBox="-30 -30 60 60"><path d="M-6 -18 h12 v8 q12 6 12 18 a18 18 0 0 1 -36 0 q0 -12 12 -18z" fill="#f09a2a" stroke="#ffe7a0" stroke-width="2"/><rect x="-7" y="-23" width="14" height="6" rx="2" fill="#8a6238"/><circle cy="6" r="18" fill="#ffb84a" opacity=".3" class="glw"/></svg></div><div class="sp"><b style="color:var(--leg)">Эликсир феникса</b><span class="st2">полное здоровье · у тебя ${S.big}</span></div><button data-buy="big" ${S.dia<1?'disabled':''}>${coin('d',1,1)}</button></div>
   <div class="it"><div class="ico" style="--rc:#3a85ff"><svg viewBox="-30 -30 60 60"><path d="M0 -20 L16 -4 L0 20 L-16 -4Z" fill="#5ee0f0" stroke="#e8fdff" stroke-width="2"/><path d="M-16 -4 H16 M0 -20 L-6 -4 L0 20 L6 -4Z" stroke="#137a98" stroke-width="1.2" fill="none"/></svg></div><div class="sp"><b>Обмен алмаза</b><span class="st2">1 алмаз на 100 золота</span></div><button data-buy="ex" ${S.dia<1?'disabled':''}>Обменять</button></div>`;
  else body=lst.map(([k,i])=>{const own=S.own.includes(k),lo=S.lv<i.lv,can=i.dia?S.dia>=i.dia:S.cu>=i.cu,on=Object.values(S.eq).includes(k);
-  return `<div class="it${tryOn===k?' try':''}" data-try="${k}" style="cursor:pointer">${itemIcon(i)}<div class="sp"><button class="nmi" data-try="${k}">${iname(i)}${i.L?' <span style="color:var(--leg);font-size:12px">★ легенда</span>':''}</button>${statTxt(i)}${setTag(k)}${i.lv>1?`<span class="st2" style="color:${lo?'#ff8f84':'var(--mut)'}">нужен ${i.lv} уровень</span>`:''}</div>
+  return `<div class="it${tryOn===k?' try':''}" data-try="${k}" style="cursor:pointer">${icb(k,i)}<div class="sp"><button class="nmi" data-try="${k}">${iname(i)}${i.L?' <span style="color:var(--leg);font-size:12px">★ легенда</span>':''}</button>${statTxt(i)}${setTag(k)}${i.lv>1?`<span class="st2" style="color:${lo?'#ff8f84':'var(--mut)'}">нужен ${i.lv} уровень</span>`:''}</div>
   ${own?(on?'<span class="mut">надето</span>':`<button data-eq="${k}">Надеть</button>`):`<button data-buy="${k}" ${lo||!can?'disabled':''} class="${i.L?'pri':''}">${price(i)}</button>`}</div>`}).join('')||'<p class="mut">Здесь пусто.</p>';
  const cf=cat==='p'||cat==='up'?'':`<div class="seg">${[['all','Все'],['berserk','Берсерк'],['rogue','Тень'],['guard','Страж']].map(([k,n])=>`<button data-scl="${k}" class="${scl===k?'on':''}" style="${k!=='all'?`color:${CL[k].col}`:''}">${n}</button>`).join('')}</div>`;
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
- return `<button class="slot" ${i&&!['w','b'].includes(s)?`data-off="${s}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.8 · тест';
+ return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
+const VER='0.8.1 · тест';
 const respCost=()=>S.respN?S.lv*1500:0;
 function respec(){const ks=['str','agi','acc','vit'],tot=ks.reduce((a,k)=>a+S[k],0);let base=0;ks.forEach(k=>{S[k]=5+2*(S.scr[k]||0);base+=S[k]});S.pts+=Math.max(0,tot-base);S.hp=Math.min(S.hp,maxHp())}
 const RULES=()=>`<details class="rules"><summary>Как устроен бой</summary>
@@ -1085,7 +1118,7 @@ function setCard(){const si=setInfo(S.eq),bt=o=>{const a=[];['str','agi','acc','
  ${si.n<si.need?`<p class="mut" style="margin:6px 0 0">Комплект определяется оружием. Нужны вещи ${CL[si.c].n === 'Тень'?'Тени':CL[si.c].n==='Страж'?'Стража':'Берсерка'} того же ранга${si.L?': легендарные':''}.</p>`:''}</div>`}
 function hero(){const p=pst(),c=cc(),st=[['str','Сила','+1 к урону за 2 очка'],['agi','Ловкость','+2 уворота, +1 крит'],['acc','Точность','+2 точности'],['vit','Выносливость','+10 здоровья']],fx=fxList(fxSum(S.eq));
  return `<div class="card"><div class="doll"><div class="slots">${slotTile('h')}${slotTile('b')}${slotTile('f')}</div><div class="ped" style="height:230px">${fig(heroLook(S.eq))}</div><div class="slots">${slotTile('w')}${slotTile('o')}${slotTile('a')}</div></div>
- <p class="mut" style="text-align:center;margin:8px 0 0">Нажми на шлем, сапоги, амулет или левую руку, чтобы снять</p>
+ <p class="mut" style="text-align:center;margin:8px 0 0">Нажми на вещь, чтобы посмотреть характеристики, снять или заточить</p>
  <div class="dl"><div><span>Урон</span><b>${p.mn}–${p.mx}</b></div><div><span>Здоровье</span><b>${p.hp}</b></div><div><span>Броня (поглощает ${Math.round(p.ar/3)})</span><b>${p.ar}</b></div><div><span>Блок</span><b>${p.bl}</b></div>
  <div><span>Точность</span><b>${p.acc}</b></div><div><span>Уворот</span><b>${p.uv}</b></div><div><span>Крит (сила ×${p.cm})</span><b>${p.kr}</b></div>${p.pen?`<div><span>Пробой брони</span><b>${p.pen}</b></div>`:''}${p.akr?`<div><span>Антикрит</span><b>${p.akr}</b></div>`:''}</div></div>
  ${setCard()}
@@ -1099,7 +1132,7 @@ function hero(){const p=pst(),c=cc(),st=[['str','Сила','+1 к урону з�
  <div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Характеристики</h3>${S.pts?`<span style="color:var(--acc);font-weight:700">Свободно: ${S.pts}</span>`:''}</div>
  ${st.map(([k,n,d])=>`<div class="stp"><div>${n}<div class="mut" style="font-size:13px">${d}</div></div><b>${S[k]}</b><button data-up="${k}" ${S.pts?'':'disabled'} aria-label="Повысить: ${n}">+</button></div>`).join('')}
  <div class="row" style="margin-top:10px"><span class="mut sp">Перераспределить очки${S.respN?'':' (первый раз бесплатно)'}. Свитки остаются.</span><button id="resp" ${S.cu<respCost()?'disabled':''}>${respCost()?money(respCost(),1):'Бесплатно'}</button></div></div>
- <div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Сумка</h3><button data-go="bag">Открыть сумку</button></div>${S.own.filter(k=>!Object.values(S.eq).includes(k)).map(k=>`<div class="it">${itemIcon(upI(k))}<div class="sp"><b>${iname(upI(k))}</b>${statTxt(upI(k))}</div><div class="bcol"><button data-eq="${k}">Надеть</button>${canSell(k)?`<button data-sell="${k}" class="sell">Продать ${money(sellP(k),1)}</button>`:''}</div></div>`).join('')||'<p class="mut">Пусто</p>'}
+ <div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Сумка</h3><button data-go="bag">Открыть сумку</button></div>${S.own.filter(k=>!Object.values(S.eq).includes(k)).map(k=>`<div class="it">${icb(k)}<div class="sp"><b>${iname(upI(k))}</b>${statTxt(upI(k))}</div><div class="bcol"><button data-eq="${k}">Надеть</button>${canSell(k)?`<button data-sell="${k}" class="sell">Продать ${money(sellP(k),1)}</button>`:''}</div></div>`).join('')||'<p class="mut">Пусто</p>'}
  <div class="it"><div class="sp"><b>Зелья лечения: ${S.pot}</b><span class="st2">+${potH()} здоровья</span></div><button data-drink="pot" ${S.pot&&S.hp<maxHp()?'':'disabled'}>Выпить</button></div><div class="it"><div class="sp"><b>Эликсиры феникса: ${S.big}</b><span class="st2">полное здоровье</span></div><button data-drink="big" ${S.big&&S.hp<maxHp()?'':'disabled'}>Выпить</button></div></div>
  ${achCard()}
  ${settingsCard()}
@@ -1278,17 +1311,17 @@ function ghostTrail(side,col){const b=box(side),g=b.v.cloneNode(true);g.classLis
  Object.assign(g.style,{position:'absolute',left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',margin:0,opacity:.5,filter:`drop-shadow(0 0 6px ${col}) brightness(.5)`,pointerEvents:'none'});side.appendChild(g);
  g.animate([{opacity:.55},{opacity:0}],{duration:450}).finished.then(()=>g.remove())}
 const KF={
- swing:{ua:[[0],[165,.4],[-72,.6],[-45,.8],[0]],fa:[[0],[-45,.4],[-5,.6],[-12,.8],[0]]},
- slam:{ua:[[0],[178,.45],[-30,.62],[-30,.82],[0]],fa:[[0],[-60,.45],[0,.62],[0,.82],[0]]},
- thrust:{ua:[[0],[40,.3],[-82,.58],[-82,.7],[0]],fa:[[0],[-100,.3],[-4,.58],[-4,.7],[0]]},
- parry:{ua:[[0],[-110,.3],[-110,.7],[0]],fa:[[0],[-40,.3],[-40,.7],[0]]},
- cast:{ua:[[0],[-150,.35],[-150,.75],[0]],fa:[[0],[-20,.35],[-20,.75],[0]]}};
+ swing:{ua:[[0],[165,.4],[-72,.6],[-45,.8],[0]],fa:[[0],[-45,.4],[-5,.6],[-12,.8],[0]],wp:[[0],[-70,.4],[-165,.6],[-150,.8],[0]]},
+ slam:{ua:[[0],[178,.45],[-30,.62],[-30,.82],[0]],fa:[[0],[-60,.45],[0,.62],[0,.82],[0]],wp:[[0],[-60,.45],[-150,.62],[-140,.82],[0]]},
+ thrust:{ua:[[0],[40,.3],[-82,.58],[-82,.7],[0]],fa:[[0],[-100,.3],[-4,.58],[-4,.7],[0]],wp:[[0],[-40,.3],[-185,.58],[-185,.7],[0]]},
+ parry:{ua:[[0],[-110,.3],[-110,.7],[0]],fa:[[0],[-40,.3],[-40,.7],[0]],wp:[[0],[-60,.3],[-60,.7],[0]]},
+ cast:{ua:[[0],[-150,.35],[-150,.75],[0]],fa:[[0],[-20,.35],[-20,.75],[0]],wp:[[0],[-160,.35],[-160,.75],[0]]}};
 const ARC={head:-112,chest:-82,belly:-62,legs:-38},THR={head:-112,chest:-86,belly:-70,legs:-50};
 let curZ=null;
 const PA=(side,c)=>side?side.querySelectorAll('svg>g .'+c):[];
 function AA(side,c,kf,o){PA(side,c).forEach(el=>el.animate(kf,o))}
 function kfFor(kind,z){const k=JSON.parse(JSON.stringify(KF[kind]));if(z&&(kind==='swing'||kind==='slam')){k.ua[2][0]=ARC[z];k.ua[3][0]=ARC[z]+(kind==='slam'?0:22)}if(z&&kind==='thrust'){k.ua[2][0]=THR[z];k.ua[3][0]=THR[z]}return k}
-function armA(side,kind,d,back,z){const k=kfFor(kind,z);AA(side,back?'ua2':'ua',KR(k.ua),{duration:d});A(P(side,back?'fa2':'fa'),KR(k.fa),{duration:d});
+function armA(side,kind,d,back,z){const k=kfFor(kind,z);AA(side,back?'ua2':'ua',KR(k.ua),{duration:d});A(P(side,back?'fa2':'fa'),KR(k.fa),{duration:d});if(k.wp)A(P(side,back?'wp2':'wp'),KR(k.wp),{duration:d});
  if(back)A(P(side,'sd'),KR(k.ua.map(([a,o])=>[a*.6,o])),{duration:d});else if(kind!=='parry'&&!RM)A(P(side,'fa'),[{filter:'none'},{filter:'blur(1.2px)',offset:.5},{filter:'none',offset:.66},{filter:'none'}],{duration:d})}
 function zoom(sc,d){if(RM||opt('noshake'))return;A($('#cam'),[{transform:'scale(1)'},{transform:`scale(${sc})`,offset:.25},{transform:'scale(1)'}],{duration:d||520,easing:'ease-out'})}
 let flashT=[];
@@ -1323,7 +1356,7 @@ function soul(side){const ar=$('#arena');if(!ar||RM)return;const b=box(side,ar);
  p.animate([{transform:`translate(${x}px,${y}px)`,opacity:0},{opacity:.9,offset:.2},{transform:`translate(${x+(Math.random()-.5)*40}px,${y-120-Math.random()*60}px)`,opacity:0}],{duration:1400+Math.random()*600,delay:i*60,easing:'ease-out'}).finished.then(()=>p.remove())}}
 function victory(side){if(!side||RM)return;const v=side.querySelector('svg');burst(side,'head','#ffd36a',14,1);
  if(side.dataset.w==='1'){A(P(side,'hd'),KR([[0],[-38,.3],[-38,.85],[0]]),{duration:1300});A(P(side,'tl'),KR([[0],[-30,.2],[25,.4],[-30,.6],[25,.8],[0]]),{duration:1300})}
- else{AA(side,'ua',KR([[0],[-150,.3],[-140,.6],[-155,.85],[-150]]),{duration:1300,fill:'forwards'});A(P(side,'fa'),KR([[0],[-20,.3],[-10,.6],[-20]]),{duration:1300,fill:'forwards'});A(P(side,'hd'),KR([[0],[-10,.3],[-10,1]]),{duration:1300,fill:'forwards'})}
+ else{AA(side,'ua',KR([[0],[-150,.3],[-140,.6],[-155,.85],[-150]]),{duration:1300,fill:'forwards'});A(P(side,'wp'),KR([[0],[-175,.3],[-170,.6],[-175]]),{duration:1300,fill:'forwards'});A(P(side,'fa'),KR([[0],[-20,.3],[-10,.6],[-20]]),{duration:1300,fill:'forwards'});A(P(side,'hd'),KR([[0],[-10,.3],[-10,1]]),{duration:1300,fill:'forwards'})}
  A(v,[{transform:'none'},{transform:'translateY(-9%) scale(.96,1.05)',offset:.25},{transform:'translateY(0) scale(1.05,.95)',offset:.45},{transform:'none',offset:.6},{transform:'none'}],{duration:1100,easing:'ease-out'})}
 function intro(){if(RM||!F)return;const ps=$('#me'),es=$('#foe');if(!ps||!es)return;busy=true;
  [[ps,-1],[es,1]].forEach(([sd,from])=>{const v=sd.querySelector('svg');A(v,[{transform:`translateX(${from*120}%)`,opacity:.2},{transform:`translateX(${from*30}%)`,opacity:1,offset:.6},{transform:'none'}],{duration:850,easing:'ease-out'});
@@ -1333,7 +1366,7 @@ function intro(){if(RM||!F)return;const ps=$('#me'),es=$('#foe');if(!ps||!es)ret
 setInterval(()=>{if(!F||busy||F.end||RM||document.hidden)return;const side=pick([$('#me'),$('#foe')]);if(!side)return;const r=Math.random();
  if(side.dataset.w==='1'){A(P(side,'hd'),KR([[0],[-14,.3],[8,.6],[0]]),{duration:1200});A(P(side,'tl'),KR([[0],[-28,.2],[22,.4],[-28,.6],[0]]),{duration:900})}
  else if(r<.4)A(P(side,'hd'),KR([[0],[-14,.25],[-14,.5],[9,.75],[0]]),{duration:1700});
- else if(r<.75){AA(side,'ua',KR([[0],[-34,.3],[-22,.6],[0]]),{duration:1200});A(P(side,'fa'),KR([[0],[-55,.3],[-30,.6],[0]]),{duration:1200})}
+ else if(r<.75){AA(side,'ua',KR([[0],[-34,.3],[-22,.6],[0]]),{duration:1200});A(P(side,'fa'),KR([[0],[-55,.3],[-30,.6],[0]]),{duration:1200});A(P(side,'wp'),KR([[0],[-180,.45],[-360,1]]),{duration:1200,easing:'ease-in-out'})}
  else{A(P(side,'tr'),KR([[0],[-4,.3],[3,.6],[0]]),{duration:1100});A(P(side,'bd'),[{transform:'none'},{transform:'translateX(3px)',offset:.5},{transform:'none'}],{duration:1100})}},2800);
 async function attack(v,att,def){const dir=v.p?1:-1;curZ=v.z;
  if(v.p){const c=cc();
@@ -1383,7 +1416,7 @@ function wear(k){const i=I[k];
  S.eq[i.s]=k;let m=`Надето: ${iname(i)}.`;if(i.s==='w'&&i.c==='berserk'&&S.eq.o){S.eq.o=null;m+=' Левая рука освобождена под двуручную секиру.'}
  S.hp=Math.min(S.hp,maxHp());return m}
 document.addEventListener('click',ev=>{
- const t=ev.target.closest('[data-go],[data-loc],[data-boss],[data-buy],[data-up],[data-eq],[data-off],[data-cat],[data-scl],[data-tal],[data-drink],[data-npc],[data-bty],[data-hq],[data-travel],[data-dun],[data-arena],[data-forge],[data-sell],[data-ach],[data-scroll],[data-open],[data-mob],[data-a],[data-b],[data-bagf],[data-qtab],button,[data-try]');if(!t)return;const d=t.dataset;
+ const t=ev.target.closest('[data-go],[data-loc],[data-boss],[data-buy],[data-up],[data-eq],[data-off],[data-cat],[data-scl],[data-tal],[data-drink],[data-npc],[data-bty],[data-hq],[data-travel],[data-dun],[data-arena],[data-forge],[data-sell],[data-ach],[data-scroll],[data-open],[data-mob],[data-a],[data-b],[data-bagf],[data-qtab],[data-info],[data-infox],button,[data-try]');if(!t)return;const d=t.dataset;
  if(t.id==='snd'){snd=!snd;if(!snd)music(null);try{localStorage.setItem(KEY+'_snd',snd?'1':'0')}catch(e){}if(snd)sfx('coin');if(!busy)render();return}
  if(t.id==='start'){const n=($('#nm').value||'').trim()||'Безымянный';
   S={name:n,lv:1,exp:0,cu:150,dia:0,str:5,agi:5,acc:5,vit:5,pts:0,hp:0,eq:startEq(),own:['nw0','rag','berserkw0','roguew0','guardw0'],pot:2,big:0,q:0,qc:0,tal:[],nq:{},nc:{},bty:null,st:{k:0,cr:0,bl:0,dg:0,bs:0,ern:0,aw:0,dc:0,upmax:0},hq:{s:0,acc:0,base:0},perm:{},up:{},ar:{r:1000,w:0,l:0,opp:null},dun:null,wh:'',ach:{},tut:0,scr:{},respN:0,opt:{}};S.hp=maxHp();save();render();return}
@@ -1425,6 +1458,8 @@ document.addEventListener('click',ev=>{
  else if(d.try){tryOn=tryOn===d.try?null:d.try;render();return}
  else if(t.id==='rest'&&S.cu>=20*S.lv){S.cu-=20*S.lv;S.hp=maxHp();msg='Ты выспался в таверне. Здоровье полное.'}
  else if(t.id==='qdone'){const q=Q[S.q];S.cu+=q.cu;S.exp+=S.lv>=MAXLV?0:q.x;S.dia+=q.dia||0;let s=q.dia?` ${coin('d',q.dia,1)}`:'';if(q.it&&!S.own.includes(q.it)){S.own.push(q.it);S.eq[I[q.it].s]=q.it;s+=`, ${I[q.it].n} (надет)`}const lv=lvl();S.q++;S.qc=0;msg=`Задание выполнено: ${money(q.cu,1)}${q.x?`, +${q.x} опыта`:''}${s}${lv?'<br>'+lv:''}`}
+ else if(d.info){infoK=d.info;infoCtx=scr;infoNew=1}
+ else if(d.infox){if(t.classList.contains('iov')&&ev.target!==t)return;infoK=null}
  else if(d.opt){S.opt=S.opt||{};S.opt[d.opt]=!S.opt[d.opt];syncRM()}
  else if(d.qtab){qTab=d.qtab}
  else if(d.dly!==undefined){const D=dly(),t=D.l[+d.dly];if(t&&!t.ok&&dlyP(t)>=t.g){t.ok=1;S.st.dly=(S.st.dly||0)+1;const r=dlyRw();S.cu+=r.cu;if(r.x)S.exp+=r.x;const lv=lvl();msg=`Поручение выполнено: ${money(r.cu,1)}${r.x?`, ${r.x} опыта`:''}${lv?'<br>'+lv:''}`;sfx('coin')}}
