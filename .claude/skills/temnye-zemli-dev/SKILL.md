@@ -18,16 +18,18 @@ Mobile browser RPG in the spirit of Mobitva. Talk to the user in Russian, as a c
 1. Back up index.html before a big change.
 2. Edit with exact string replacements that assert the match count (a small Python helper that fails if the old text is not found exactly once). Data tables are defined in order; anything that runs at load time (item generators) must not call helpers defined later (const TDZ errors kill the whole script).
 3. Syntax check: extract the last script tag and run node --check on it.
-4. Run the Playwright regression scripts (new hero flow, fights to the end, dungeon to floor 5, arena, wheel, forge, bag, quests tab, dailies, weekly boss, save code export/import). Zero page errors is the bar.
+4. Read progress.md in the repo first. Use `window.render_game_to_text()` for state checks. Run the Playwright regression scripts (new hero flow, fights to the end, dungeon to floor 5, arena, wheel, forge, bag, quests tab, dailies, weekly boss, save code export/import). Zero page errors is the bar.
 5. For any numbers change, run the balance simulator (see browser-rpg-balance) and report before/after.
-6. For any visual change, take screenshots (hero in several gear sets, fights in several locations, mid-animation frames) and look at them.
+6. Before shipping, run the browser-game-playtest checklist (360x640 and other viewports, errors, frame times).
+7. For any visual change, take screenshots (hero in several gear sets, fights in several locations, mid-animation frames) and look at them.
 
 ## Shipping
 
 1. Bump the cache version string in sw.js (tz-vNN) on every release, otherwise installed apps keep the old version.
 2. Publish the artifact with mode patch and the current base_version (index.html and sw.js).
 3. If the user wants GitHub updated, copy the files into the repo, commit with a clear message, push to main.
-4. Tell the user to restart the installed app to get the new version.
+4. After every update give the user the GitHub link: https://dmhalchyk-dev.github.io/temnye-zemli/ (and the repo link if files changed). The installed app updates itself on next open; a fight in progress finishes first.
+5. Update progress.md in the repo: version line, what was verified, open issues.
 
 ## Design rules already agreed
 

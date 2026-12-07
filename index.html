@@ -95,7 +95,7 @@ input{font:16px Rubik,sans-serif;width:100%;min-height:48px;padding:10px 14px;bo
 .lock{filter:grayscale(.8) brightness(.6)}
 </style>
 <style>
-.stage{position:relative;height:318px;margin-top:12px;border-radius:20px;overflow:hidden;border:1px solid #2a3f63;box-shadow:0 10px 30px #0007}
+.stage{position:relative;height:clamp(196px,calc(100svh - 400px),318px);margin-top:12px;border-radius:20px;overflow:hidden;border:1px solid #2a3f63;box-shadow:0 10px 30px #0007}
 .stage>.bg{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;top:8px;left:8px;right:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px;z-index:4}
 .hud>div{background:#0b1220b8;border:1px solid #2c4266;border-radius:12px;padding:5px 8px 6px;backdrop-filter:blur(4px)}
@@ -105,7 +105,7 @@ input{font:16px Rubik,sans-serif;width:100%;min-height:48px;padding:10px 14px;bo
 .hud .r{text-align:right}.hud .r .nm{flex-direction:row-reverse}.hud .r .hpb i{inset:0 0 0 auto}
 .ftr{position:absolute;bottom:4px;width:42%;z-index:2}
 #me{left:2%}#foe{right:2%}
-.ftr .rig{width:100%;height:auto;max-height:224px;transform-origin:50% 96%}
+.ftr .rig{width:100%;height:auto;max-height:min(224px,calc(clamp(196px,calc(100svh - 400px),318px) - 88px));transform-origin:50% 96%}
 .cam{position:absolute;inset:0;transform-origin:50% 70%}.cam .hud{z-index:6}
 .zone{fill:transparent;cursor:pointer;stroke:transparent;stroke-width:2}
 .atkz .zone.on{fill:rgba(240,84,74,.26);stroke:var(--red);stroke-dasharray:6 4}.blkz .zone.on{fill:rgba(85,167,255,.24);stroke:var(--blue);stroke-dasharray:6 4}
@@ -221,6 +221,7 @@ details.rules{margin-top:12px;border-top:1px solid #ffffff14;padding-top:10px}de
 .ist{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px}.ist div{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff12;padding:4px 0}.ist span{color:var(--mut)}.ist b{font-size:17px}
 .isec{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff14;font-size:15px}.ifx{display:flex;flex-direction:column;margin:4px 0}.ifx b{color:#cdb2ff}
 .ibtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ibtn button{flex:1 1 45%}
+@media (orientation:landscape) and (max-height:520px){.acts{position:static}.stage{height:calc(100svh - 150px);min-height:200px}.ftr .rig{max-height:calc(100svh - 238px)}}
 .flash{position:absolute;inset:0;pointer-events:none;z-index:8;mix-blend-mode:screen}
 .rays{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(#f4b94230 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);animation:spin 9s linear infinite;z-index:-1;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -835,6 +836,11 @@ let lastView='';
 function enter(v){if(v!==lastView&&!RM){const w=$('.wrap');if(w)w.classList.add('enter')}lastView=v}
 function render(){const app=$('#app');const keep=[...document.querySelectorAll('.tabs,.seg')].map(e=>e.scrollLeft),sv=scr;_render();
  if(sv===scr){const els=[...document.querySelectorAll('.tabs,.seg')];els.forEach((e,i)=>{if(keep[i])e.scrollLeft=keep[i];const on=e.querySelector('.on');if(on){const l=on.offsetLeft-e.offsetLeft,r=l+on.offsetWidth;if(l<e.scrollLeft)e.scrollLeft=l-12;else if(r>e.scrollLeft+e.clientWidth)e.scrollLeft=r-e.clientWidth+12}})}}
+// состояние игры текстом для автотестов (только чтение)
+window.render_game_to_text=()=>{try{if(!S)return JSON.stringify({screen:'create'});const p=pst(),si=setInfo(S.eq);return JSON.stringify({screen:F?'fight':scr,ver:VER,
+ hero:{name:S.name,lv:S.lv,exp:S.exp,need:need(),hp:S.hp,maxHp:maxHp(),cls:cc(),cu:S.cu,dia:S.dia,pot:S.pot,big:S.big,pts:S.pts,stats:{mn:p.mn,mx:p.mx,ar:p.ar,bl:p.bl,acc:p.acc,uv:p.uv,kr:p.kr},set:si?{name:si.name,n:si.n,need:si.need}:null,eq:S.eq},
+ fight:F?{enemy:F.e.n,lv:F.e.lv,boss:!!F.e.boss,hp:F.hp,maxHp:F.e.hp,turn:F.turn,atk:F.atk,blk:F.blk,skillCd:F.cd,ult:F.ult,busy,end:F.end?{win:!!F.end.w,title:F.end.t}:null}:null,
+ questsReady:qReadyN(),daily:S.dly?S.dly.l.map(t=>({m:t.m,done:dlyP(t),goal:t.g,claimed:!!t.ok})):null,itemCard:infoK})}catch(e){return JSON.stringify({error:String(e)})}};
 function _render(){syncRM();const app=$('#app');
  if(!S){app.innerHTML=create();enter('create');return}
  if(infoK&&infoCtx!=='shop'&&!(S.own.includes(infoK)||Object.values(S.eq).includes(infoK)))infoK=null;
@@ -1077,7 +1083,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.8.3 · тест';
+const VER='0.8.4 · тест';
 const respCost=()=>S.respN?S.lv*1500:0;
 function respec(){const ks=['str','agi','acc','vit'],tot=ks.reduce((a,k)=>a+S[k],0);let base=0;ks.forEach(k=>{S[k]=5+2*(S.scr[k]||0);base+=S[k]});S.pts+=Math.max(0,tot-base);S.hp=Math.min(S.hp,maxHp())}
 const RULES=()=>`<details class="rules"><summary>Как устроен бой</summary>
