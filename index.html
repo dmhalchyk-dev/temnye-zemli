@@ -215,7 +215,9 @@ input{font:16px Rubik,sans-serif;width:100%;min-height:48px;padding:10px 14px;bo
 .stage .amb{z-index:1}
 .ach{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #1f2f4c}.ach.got b{color:#7fe3a4}.ach .qbar{height:5px;margin-top:5px}
 .bcol{display:grid;gap:6px;justify-items:end}.sell{min-height:34px;font-size:13px;padding:2px 10px}
-.whw{display:grid;place-items:center;margin:10px 0}.wheel{width:220px;height:auto}#whl{transform-origin:100px 104px;transform-box:view-box}
+.whw{display:grid;place-items:center;margin:10px 0}.wheel{width:min(280px,82vw);height:auto;filter:drop-shadow(0 8px 16px #000a)}#whl{transform-box:fill-box;transform-origin:center}#whp{transform-box:fill-box;transform-origin:50% 0}
+.rew>div{background:#1c120b!important;border-color:#6b4f2e!important}
+.whpop .card{text-align:center}.whbig{width:76px;height:76px;margin:12px auto 4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,var(--wc) 45%,#0006);border:3px solid #ffe6a8;box-shadow:0 0 24px var(--wc);display:grid;place-items:center;font-size:30px;color:#2a1606;animation:whb .6s cubic-bezier(.2,1.6,.4,1)}@keyframes whb{from{transform:scale(.2)}}
 .card.dun{border-color:#5a4630;background:linear-gradient(180deg,#22201c,#16140f)}.card.arenac{border-color:#7a4a2a}
 .coach{margin:10px 0 0;padding:10px 12px;border:1px solid var(--acc);border-radius:12px;background:#f4b94214;font-size:15px;animation:cpulse 2.2s infinite}
 @keyframes cpulse{50%{box-shadow:0 0 0 4px #f4b94222}}
@@ -1191,12 +1193,25 @@ function weeklyCard(){const [id,n,r,loc,d]=wbNow(),done=S.wk===wkey(),lock=S.lv<
  <p style="margin:8px 0">${d} Бить можно сколько угодно раз, но награду он отдаёт раз в неделю.</p>
  <div class="mut">Награда: ${coin('d',2,1)} алмаза, ${money(lv*lv*1500,1)}, эликсир феникса и вещь высокого уровня.</div>
  ${lock?'<p class="mut" style="margin:8px 0 0">Откроется с 5 уровня.</p>':done?'<p style="margin:8px 0 0;color:#5fd890">Повержен на этой неделе. Новый ужас придёт в понедельник.</p>':`<button class="pri" id="wbgo" style="width:100%;margin-top:10px">Бросить вызов</button>`}</div>`}
-function wheelArt(){const n=WH.length,a=360/n;let s='';WH.forEach((w,i)=>{const a0=(i*a-a/2-90)*Math.PI/180,a1=(i*a+a/2-90)*Math.PI/180;s+=`<path d="M0 0 L${Math.cos(a0)*92} ${Math.sin(a0)*92} A92 92 0 0 1 ${Math.cos(a1)*92} ${Math.sin(a1)*92}Z" fill="${i%2?'#1c2b48':'#24365a'}" stroke="#0b1220" stroke-width="2"/><g transform="rotate(${i*a})"><circle cy="-62" r="9" fill="${w.c}"/><text y="-36" text-anchor="middle" fill="#e9eef7" font-size="11" font-family="Rubik">${w.t}</text></g>`});
- return `<svg viewBox="-100 -104 200 208" class="wheel"><g id="whl">${s}<circle r="96" fill="none" stroke="#f4b942" stroke-width="4"/></g><circle r="14" fill="#f4b942"/><path d="M-9 -104 L9 -104 L0 -86Z" fill="#ff6a5a"/></svg>`}
+// v0.14.4: колесо в книжной палитре; после поворота остаётся на выпавшем секторе и подсвечивает его
+const WIC={cu:'●',pot:'♥',big:'✦',dia:'◆',x:'★'};
+function wheelArt(){const n=WH.length,a=360/n,last=S.whI??-1,rot=last>=0?-last*a:0;let s='';
+ WH.forEach((w,i)=>{const a0=(i*a-a/2-90)*Math.PI/180,a1=(i*a+a/2-90)*Math.PI/180,ic=w.dia?WIC.dia:w.big?WIC.big:w.pot?WIC.pot:w.x?WIC.x:WIC.cu,win=i===last&&wheelWin;
+  s+=`<path d="M0 0 L${Math.cos(a0)*90} ${Math.sin(a0)*90} A90 90 0 0 1 ${Math.cos(a1)*90} ${Math.sin(a1)*90}Z" fill="${win?'#6a4a14':i%2?'#2a1c12':'#3a281a'}" stroke="#8a6538" stroke-width="1.5"/>
+  <g transform="rotate(${i*a})"><circle cy="-73" r="11" fill="${w.c}" stroke="#2a1606" stroke-width="1.5"/><text y="-69" text-anchor="middle" font-size="12" fill="#2a1606" font-weight="700">${ic}</text><text transform="translate(0 -57) rotate(90)" dominant-baseline="middle" text-anchor="start" fill="${win?'#ffe6a8':'#f1e6d2'}" font-size="9.5" font-weight="700" font-family="Georgia,serif">${w.t}</text></g>`});
+ const pegs=[...Array(n)].map((_,i)=>{const q=(i*a-a/2-90)*Math.PI/180;return `<circle cx="${Math.cos(q)*93}" cy="${Math.sin(q)*93}" r="2.6" fill="#ffe6a8" stroke="#6a4a14"/>`}).join('');
+ return `<svg viewBox="-104 -112 208 220" class="wheel"><defs><radialGradient id="whc"><stop offset="0" stop-color="#ffe6a8"/><stop offset="1" stop-color="#a8721f"/></radialGradient></defs><g id="whl" style="transform:rotate(${rot}deg)">${s}<circle r="96" fill="none" stroke="#d9a441" stroke-width="7"/><circle r="99.5" fill="none" stroke="#3a2410" stroke-width="1.5"/>${pegs}</g><circle r="16" fill="url(#whc)" stroke="#3a2410" stroke-width="2"/><circle r="5" fill="#3a2410"/><g id="whp"><path d="M-11 -110 L11 -110 L0 -84Z" fill="#c8302a" stroke="#2a0a06" stroke-width="2" stroke-linejoin="round"/><circle cy="-106" r="3" fill="#ffe6a8"/></g></svg>`}
 function wheelCard(){const ok=S.wh!==today();return `<div class="card"><div class="row"><div class="sp"><h3 style="font-size:20px">Колесо фортуны</h3><div class="mut">Один бесплатный поворот в день. Без доплат и рекламы.</div></div></div><div class="whw">${wheelArt()}</div><button class="pri" id="spin" ${ok?'':'disabled'} style="width:100%">${ok?'Крутить колесо':'Приходи завтра'}</button></div>`}
+let wheelWin=null;
 async function spin(){if(S.wh===today()||busy)return;busy=true;let r=Math.random()*WH.reduce((a,w)=>a+w.w,0),i=0;for(;i<WH.length;i++){r-=WH[i].w;if(r<=0)break}i=Math.min(i,WH.length-1);
- const g=$('#whl'),deg=360*6+(360-i*360/WH.length);sfx('skill');if(g&&!RM)await g.animate([{transform:'rotate(0deg)'},{transform:`rotate(${deg}deg)`}],{duration:3200,easing:'cubic-bezier(.15,.7,.2,1)',fill:'forwards'}).finished;
- const w=WH[i],q={};if(w.cu)q.cu=w.cu();if(w.pot)q.pot=w.pot;if(w.big)q.big=w.big;if(w.dia)q.dia=w.dia;if(w.x)q.x=w.x();S.wh=today();msg=`<b>Колесо фортуны:</b> ${w.t}! ${give(q)}`;sfx('lvl');busy=false;save();render()}
+ const n=WH.length,a=360/n,g=$('#whl'),from=-(S.whI??0)*a*(S.whI!=null?1:0),to=360*6-i*a+(Math.random()-.5)*a*.6,dur=RM?600:4200;
+ const btn=$('#spin');if(btn){btn.disabled=true;btn.textContent='Колесо крутится…'}
+ if(g){const an=g.animate([{transform:`rotate(${from}deg)`},{transform:`rotate(${to}deg)`}],{duration:dur,easing:'cubic-bezier(.12,.75,.15,1)',fill:'forwards'});
+  if(!RM){const pt=$('#whp');let last=Math.floor(from/a);const tk=()=>{if(an.playState!=='running')return;const t=an.currentTime/dur,e=1-Math.pow(1-Math.min(1,t),3.2),ang=from+(to-from)*e,seg=Math.floor(ang/a);if(seg!==last){last=seg;sfx('tick');pt&&pt.animate([{transform:'rotate(0)'},{transform:'rotate(-18deg)',offset:.3},{transform:'rotate(0)'}],{duration:120})}requestAnimationFrame(tk)};requestAnimationFrame(tk)}
+  await an.finished}
+ const w=WH[i],q={};if(w.cu)q.cu=w.cu();if(w.pot)q.pot=w.pot;if(w.big)q.big=w.big;if(w.dia)q.dia=w.dia;if(w.x)q.x=w.x();S.wh=today();S.whI=i;
+ wheelWin={t:w.t,c:w.c,txt:give(q),dia:!!w.dia};sfx('lvl');busy=false;save();render()}
+function wheelPop(){if(!wheelWin)return '';const w=wheelWin;return `<div class="over whpop"><div class="card"><div class="rays"></div><div class="mut" style="letter-spacing:.12em">КОЛЕСО ФОРТУНЫ</div><div class="whbig" style="--wc:${w.c}">${w.dia?'◆':''}</div><h2 style="font-size:28px;color:var(--acc);margin:4px 0">${w.t}!</h2><div class="rew"><div>${w.txt}</div></div><button class="pri" id="whok" style="width:100%;margin-top:12px">Забрать</button></div></div>`}
 /* ---------- достижения ---------- */
 const achReady=()=>ACH.filter(a=>!S.ach[a.id]&&a.v()>=a.g);
 function achCard(){return `<div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Достижения</h3><span class="mut">${Object.keys(S.ach).length} из ${ACH.length}</span></div>${ACH.map(a=>{const v=Math.min(a.v(),a.g),done=!!S.ach[a.id],rd=!done&&v>=a.g;return `<div class="ach${done?' got':''}"><div class="sp"><b>${done?'✓ ':''}${a.n}</b><span class="st2">${a.d} · награда: ${rewTxt(a.r)}</span>${done?'':`<div class="qbar"><i style="width:${v/a.g*100}%"></i></div>`}</div>${rd?`<button class="pri" data-ach="${a.id}">Забрать</button>`:done?'':`<span class="mut">${a.g>=1000?money(v,1):v} / ${a.g>=1000?money(a.g,1):a.g}</span>`}</div>`}).join('')}</div>`}
@@ -1317,7 +1332,7 @@ function townArt(){const hq=hqSeen(),sign=(x,y,t,go,w)=>`<g class="hot" ${go}><r
  ${sign(125,128,'Лавка','data-go="shop"')}${sign(200,92,'Арена','data-go="arena"')}${sign(232,158,'Задания','data-go="quests"')}${sign(293,122,'Зверинец','data-sc="pets"',60)}${hq?sign(184,198,'Алтарь','data-sc="altar"',50):''}
  </svg><div class="tt"><h2>Вейлхольм</h2><div class="mut" style="color:#e8dcc8">Нажми на дом, чтобы зайти</div></div></div>`}
 function city(){const rest=20*S.lv;
- return `${townArt()}${streakCard()}
+ return `${wheelPop()}${townArt()}${streakCard()}
  ${newbieCard()}
  ${(()=>{const d=dly(),n=d.l.filter(t=>t.ok).length,w=S.lv>=5&&S.wk!==wkey();return `<div class="card row" style="gap:10px"><div class="sp"><b>Поручения дня: ${n} из 3</b><div class="mut">${w?`Ужас недели ждёт: ${wbNow()[1]}.`:'Загляни во вкладку «Задания».'}</div></div><button data-go="quests">${dlyReadyN()?'Забрать':'Открыть'}</button></div>`})()}
  <h2 style="font-size:22px;margin:18px 4px 0">Жители города</h2>${hqSeen()?`<div id="sc-altar">${altarCard()}</div>`:''}${NPCS.filter(n=>!n.loc).map(npcCard).join('')}
@@ -1379,7 +1394,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.14.3 · тест',SWV='tz-v39';
+const VER='0.14.4 · тест',SWV='tz-v40';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1607,7 +1622,7 @@ function sfx(k,wk){if(!snd)return;if(k==='hit'||k==='crit'||k==='ult'||k==='die'
   club:()=>{noise(.18,.3,300);tone(100,35,.25,'sine',.35)},
   claw:()=>{noise(.14,.25,2200);noise(.1,.18,2600,.06);tone(160,90,.15,'sawtooth',.05)},
   fist:()=>{noise(.12,.25,1200);tone(180,60,.12,'square',.1)}};
- ({hit:()=>(WH[wk]||WH.fist)(),
+ ({tick:()=>tone(1500,1000,.025,'square',.035),hit:()=>(WH[wk]||WH.fist)(),
   crit:()=>{(WH[wk]||WH.fist)();noise(.22,.3,500,.03);tone(320,50,.25,'sawtooth',.1,.03);tone(90,40,.32,'sine',.3)},
   blk:()=>{tone(900,650,.16,'triangle',.12);tone(1500,1100,.09,'square',.04)},
   dodge:()=>noise(.18,.12,3200),
@@ -1818,6 +1833,7 @@ document.addEventListener('click',ev=>{
  if(d.sc){const el=document.getElementById('sc-'+d.sc);if(el)el.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});return}
  if(d.go){scr=d.go;resetArm=false;bagArm=false;tryOn=null;render();window.scrollTo(0,0);return}
  if(t.id==='spin'){spin();return}
+ if(t.id==='whok'){wheelWin=null;render();return}
  if(t.id==='arref'){S.ar.opp=null;save();render();return}
  if(d.arena!==undefined){const o=arenaOpp()[+d.arena];if(o){startFight('arena','arena',o);window.scrollTo(0,0)}return}
  if(d.dun){const l=LOC.find(x=>x.id===d.dun);if(S.hp<maxHp()*.5){msg='Перед подземельем подлечись: нужно хотя бы полздоровья.';render();return}if(!S.dun||S.dun.loc!==l.id)S.dun={loc:l.id,f:1};const [id,e]=dgEnemy(l,S.dun.f);startFight(id,l.id,e,S.dun.f);window.scrollTo(0,0);return}
