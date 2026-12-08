@@ -17,7 +17,7 @@ with sync_playwright() as p:
             pg.screenshot(path=f'/tmp/pt_{name}_{scr}.png')
             res.append((name,scr,ov))
         # бой
-        pg.click('.nav [data-go=map]'); pg.click('[data-travel=forest]'); pg.click('[data-mob=wolf]'); pg.wait_for_timeout(1200)
+        pg.click('.nav [data-go=map]'); pg.click('[data-travel=forest]',force=True); pg.click('[data-mob=wolf]'); pg.wait_for_timeout(1200)
         ov=pg.evaluate("()=>{const d=document.documentElement;return {hscroll:d.scrollWidth>d.clientWidth,hit_visible:(()=>{const r=document.querySelector('#hit').getBoundingClientRect();return r.bottom<=innerHeight})(),zones_visible:(()=>{const r=document.querySelector('.zb').getBoundingClientRect();return r.top<innerHeight})()}}")
         pg.screenshot(path=f'/tmp/pt_{name}_fight.png'); res.append((name,'fight',ov))
         res.append((name,'errors',errs)); pg.close()
