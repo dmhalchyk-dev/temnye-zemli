@@ -981,6 +981,10 @@ function scene0(id,al){sd=id.length*977+13;const g=`sg${id}${++uid}`;
  const mx=id==='city'?300:id==='mine'?200:id==='frost'?90:id==='arena'?200:310,my=id==='city'?150:id==='mine'?110:70;
  if(id!=='mine')s+=`<circle cx="${mx}" cy="${my}" r="90" fill="url(#${g}gl)"/><circle cx="${mx}" cy="${my}" r="${id==='city'?26:16}" fill="${P[2]}" opacity=".9"/>`;
  if(id!=='mine')for(let i=0;i<26;i++)s+=`<circle cx="${rnd()*400}" cy="${rnd()*120}" r="${rnd()*1.1+.3}" fill="#fff" opacity="${rnd()*.6+.2}"/>`;
+ if(id==='grave'){s+=`<path d="M0 196 Q60 150 130 168 Q170 140 230 162 Q300 136 400 170 V240 H0Z" fill="#232838"/><path d="M60 170 V140 L74 126 L88 140 V170Z" fill="#1b1f2c"/><path d="M72 126 V112 M67 117 H77" stroke="#1b1f2c" stroke-width="2.4"/><rect x="70" y="146" width="6" height="9" rx="3" fill="#ffcf7a" opacity=".85"/><circle cx="73" cy="150" r="14" fill="#ffcf7a" opacity=".08"/>`;
+  s+=`<path d="M0 182 Q40 176 80 184" stroke="#dfe6ff" stroke-width="10" opacity=".05" fill="none"/>`}
+ if(id==='ruins'){s+=`<path d="M0 180 L50 140 L90 156 L150 118 L210 150 L260 126 L330 152 L400 132 V240 H0Z" fill="#262a3a"/><path d="M150 118 L164 130 L156 128Z M260 126 L272 136 L264 134Z" fill="#3a4058"/>`;
+  s+=`<path d="M200 214 V150 H212 V142 H222 V150 H232 V142 H242 V150 H252 V142 H262 V150 H272 V214Z" fill="#1a1d28"/><path d="M228 214 V186 Q236 174 244 186 V214Z" fill="#0f1118"/>`}
  const pine=(x,b,h,c)=>`<path d="M${x} ${b-h} L${x+h*.22} ${b-h*.6} L${x+h*.12} ${b-h*.6} L${x+h*.3} ${b-h*.28} L${x+h*.16} ${b-h*.28} L${x+h*.36} ${b} L${x-h*.36} ${b} L${x-h*.16} ${b-h*.28} L${x-h*.3} ${b-h*.28} L${x-h*.12} ${b-h*.6} L${x-h*.22} ${b-h*.6}Z" fill="${c}"/>`;
  if(id==='forest'){s+=`<path d="M0 200 Q100 170 200 190 T400 180 V300 H0Z" fill="#14262c"/>`;for(let i=0;i<16;i++)s+=pine(i*27+rnd()*10,215,70+rnd()*50,'#132428');for(let i=0;i<9;i++)s+=pine(i*50+rnd()*20-10,238,110+rnd()*60,'#0b171a')}
  if(id==='city'){s+=`<path d="M0 190 L40 160 L90 185 L150 140 L220 180 L280 150 L340 175 L400 150 V300 H0Z" fill="#3a2a40"/><path d="M230 230 V120 L250 100 L270 120 V230Z M262 230 V90 L285 62 L308 90 V230Z M300 230 V130 L318 112 L336 130 V230Z" fill="#1d1626"/>`;
@@ -1012,6 +1016,14 @@ function scene0(id,al){sd=id.length*977+13;const g=`sg${id}${++uid}`;
   s+=`<path d="M0 90 Q100 60 200 96 T400 70" stroke="#7affd8" stroke-width="18" fill="none" opacity=".08"/><path d="M0 110 Q120 80 220 112 T400 92" stroke="#b07bff" stroke-width="14" fill="none" opacity=".08"/>`;
   s+=`<path d="M186 236 L192 40 L200 14 L208 40 L214 236Z" fill="#d8dcf0"/><path d="M200 14 L208 40 L214 236 L200 236Z" fill="#9aa0c8"/><circle cx="200" cy="18" r="26" fill="url(#${g}gl)"/><circle cx="200" cy="18" r="4" fill="#fff"/>`;
   [[60,120,40],[320,100,50],[110,170,28],[290,180,34]].forEach(([x,y,w])=>{s+=`<path d="M${x-w} ${y} L${x+w} ${y} L${x+w*.5} ${y+w*.6} L${x} ${y+w} L${x-w*.5} ${y+w*.5}Z" fill="#1e1a40"/><path d="M${x-w} ${y} L${x+w} ${y}" stroke="#8a8aff" stroke-width="1.5" opacity=".6"/>`})}
+ if(id==='grave'){const ston=(x,h,k)=>k?`<path d="M${x+5} 240 V${240-h} M${x-2} ${250-h} H${x+12}" stroke="#2e3344" stroke-width="5" stroke-linecap="round"/><path d="M${x+6.5} 240 V${241-h}" stroke="#8a94b8" stroke-width="1" opacity=".5"/>`:`<path d="M${x} 241 V${241-h} Q${x+9} ${231-h} ${x+18} ${241-h} V241Z" fill="#30354a"/><path d="M${x+18} 241 V${241-h} Q${x+14} ${234-h} ${x+9} ${233-h}" stroke="#a8b2d8" stroke-width="1.3" fill="none" opacity=".55"/><path d="M${x+5} ${248-h} h8 M${x+5} ${252-h} h6" stroke="#1c2030" stroke-width="1.2"/>`;
+  [[18,26,0],[62,34,1],[104,22,0],[150,30,0],[262,24,1],[300,32,0],[352,20,0]].forEach(([x,h,k])=>{s+=ston(x,h,k)});
+  s+=`<path d="M338 128 q4 -5 9 -2 q-3 1 -2 4 l4 3 h-9Z" fill="#0c0d14"/><circle cx="342" cy="126" r=".9" fill="#ffcf7a"/>`;
+  s+=`<path d="M220 242 V226 M217 228 H223" stroke="#3a3020" stroke-width="2"/><path d="M215 226 h10 v-10 h-10Z" fill="#2a2418"/><rect x="217.5" y="218" width="5" height="7" fill="#ffd27a"/><circle cx="220" cy="222" r="22" fill="#ffcf7a" opacity=".1"/><circle cx="220" cy="222" r="9" fill="#ffe0a0" opacity=".18"/>`}
+ if(id==='ruins'){s+=`<path d="M0 240 L10 214 L22 222 L34 206 L48 220 L60 210 L70 240Z M330 240 L338 222 L350 228 L360 212 L374 224 L386 216 L400 240Z" fill="#161822"/>`;
+  [[30,90],[180,70],[330,95]].forEach(([x,h])=>{s+=`<path d="M${x+26} ${236-h} V236" stroke="#a8b2d8" stroke-width="1" opacity=".2"/><path d="M${x+2} ${236-h+6} q6 16 -2 30 q8 10 2 26" stroke="#2d4a2e" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="${x+3}" cy="${236-h+20}" r="2.6" fill="#36583a"/><circle cx="${x+1}" cy="${236-h+44}" r="2.2" fill="#36583a"/>`});
+  [[96,236],[276,238],[150,240]].forEach(([x,y])=>{s+=`<path d="M${x} ${y} l6 -8 l10 -2 l6 6 l-2 4Z" fill="#232634"/><path d="M${x+6} ${y-8} l10 -2" stroke="#8a94b8" stroke-width="1" opacity=".4"/>`});
+  s+=`<path d="M128 240 L134 222 L140 240Z" fill="#2a2016"/><path d="M126 222 h16 l-3 -5 h-10Z" fill="#3a2a1a"/><path d="M134 218 q-6 -8 0 -16 q2 6 5 4 q2 8 -5 12Z" fill="#ff9a3a"/><path d="M134 216 q-2 -5 1 -9 q2 5 -1 9Z" fill="#ffe08a"/><circle cx="134" cy="212" r="26" fill="#ff9a3a" opacity=".1"/><circle cx="134" cy="212" r="11" fill="#ffc070" opacity=".15"/>`}
  s+=`<rect y="232" width="400" height="68" fill="url(#${g}gr)"/><path d="M0 232 H400" stroke="#ffffff12" stroke-width="2"/>`;
  for(let i=0;i<30;i++){const x=rnd()*400,y=236+rnd()*60;s+=id==='forest'||id==='swamp'?`<path d="M${x} ${y} l-2 -6 M${x} ${y} l0 -8 M${x} ${y} l3 -6" stroke="#2a4030" stroke-width="1.2"/>`:`<ellipse cx="${x}" cy="${y}" rx="${2+rnd()*4}" ry="${1+rnd()*1.5}" fill="#0004"/>`}
  s+=`<rect y="196" width="400" height="44" fill="${P[2]}" opacity=".05"/>`;
@@ -1415,7 +1427,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.14.9 · тест',SWV='tz-v45';
+const VER='0.15.0 · тест',SWV='tz-v46';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
