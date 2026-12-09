@@ -235,7 +235,7 @@ details.rules{margin-top:12px;border-top:1px solid #ffffff14;padding-top:10px}de
 .wb{border-color:#ff7a3a66}.wb.rdy{box-shadow:0 0 0 1px #ff7a3a55,0 8px 30px #ff5a2a22}.dly{border-color:#f4b94255}
 .setc{border-color:#f4b94244}.setl{font-weight:600}
 .tg{min-width:64px}.tg.on{background:var(--acc);color:#0b1220;border-color:var(--acc)}
-.icb{all:unset;cursor:pointer;display:block;border-radius:12px}.nmk{cursor:pointer;text-decoration:underline dotted #d8a65088;text-underline-offset:3px}.lootb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-left:6px;vertical-align:middle}.lootb .ico{width:40px;height:40px;flex:none}.lootb i{font-style:normal;font-size:12px;color:var(--acc);opacity:.85}.rew>div:has(.lootb){display:flex;align-items:center;flex-wrap:wrap}.iov{z-index:40}.infight .ibtn button:not([data-infox]){display:none}.icb:focus-visible{outline:2px solid var(--acc)}
+.icb{all:unset;cursor:pointer;display:block;border-radius:12px}.slot.two{position:relative}.slot.two .ico{opacity:.55;transform:scaleX(-1)}.slot.two .tw2{position:absolute;top:4px;right:4px;font-size:11px;line-height:1;padding:3px 5px;border-radius:6px;background:#2a1a0e;border:1px solid #d8a650;color:#f3d9a4}.nmk{cursor:pointer;text-decoration:underline dotted #d8a65088;text-underline-offset:3px}.lootb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-left:6px;vertical-align:middle}.lootb .ico{width:40px;height:40px;flex:none}.lootb i{font-style:normal;font-size:12px;color:var(--acc);opacity:.85}.rew>div:has(.lootb){display:flex;align-items:center;flex-wrap:wrap}.iov{z-index:40}.infight .ibtn button:not([data-infox]){display:none}.icb:focus-visible{outline:2px solid var(--acc)}
 .iov{position:fixed;inset:0;background:rgba(5,9,16,.72);display:flex;align-items:flex-end;justify-content:center;z-index:30;padding:12px;backdrop-filter:blur(3px)}.iov.an{animation:fd .2s ease-out}
 .icard{width:100%;max-width:460px;max-height:86vh;overflow:auto;position:relative;border-color:var(--rc);box-shadow:0 0 0 1px var(--rc),0 -10px 40px #0008;margin-bottom:calc(8px + env(safe-area-inset-bottom));background:var(--card,#16233a)}.icard.an{animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
@@ -1470,9 +1470,10 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
   ${own?(on?'<span class="mut">надето</span>':`<button data-eq="${k}">Надеть</button>`):`<button data-buy="${k}" ${lo||!can?'disabled':''} class="${i.L?'pri':''}">${price(i)}</button>`}</div>`}).join('')||'<p class="mut">Здесь пусто.</p>';
  const cf=cat==='p'||cat==='up'?'':`<div class="seg">${[['all','Все'],['berserk','Берсерк'],['rogue','Тень'],['guard','Страж'],['apost','Апостол']].map(([k,n])=>`<button data-scl="${k}" class="${scl===k?'on':''}" style="${k!=='all'?`color:${CL[k].col}`:''}">${n}</button>`).join('')}</div>`;
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
-function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
+function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].c==='berserk';
+ if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.16.5 · тест',SWV='tz-v61';
+const VER='0.16.6 · тест',SWV='tz-v62';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
