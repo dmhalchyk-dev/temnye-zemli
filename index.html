@@ -715,7 +715,7 @@ NPCS.push(...LNPC);
 NPCS.forEach(n=>(n.q||[]).forEach(q=>{if(q.x)q.x=R0(q.x*.5)}));Q.forEach(q=>{if(q.x)q.x=R0(q.x*.5)});
 const RANKS=[[0,'Новобранец'],[1100,'Боец'],[1250,'Ветеран'],[1400,'Гладиатор'],[1600,'Чемпион'],[1800,'Легенда арены']];
 const BOTN=['Ратмир','Злата','Гордей','Велена','Святогор','Мирон','Ярослава','Бронислав','Агния','Тихомир','Добрыня','Ольга','Всеслав','Радмила','Остромир','Лада'];
-const WH=[{t:'Медь',cu:()=>270*S.lv,w:22,c:'#cd7a42'},{t:'Зелья ×2',pot:2,w:18,c:'#c2303a'},{t:'Серебро',cu:()=>1080*S.lv,w:16,c:'#c5ced8'},{t:'Эликсир',big:1,w:7,c:'#f09a2a'},{t:'Зелья ×4',pot:4,w:12,c:'#e0485a'},{t:'Золото',cu:()=>3600*S.lv,w:10,c:'#f1b23a'},{t:'Алмаз',dia:1,w:3,c:'#5ee0f0'},{t:'Опыт',x:()=>R0(need()*.25),w:12,c:'#9be8b6'}];
+const WH=[{t:'Медь',cu:()=>Math.min(99,40+4*S.lv),w:22,c:'#cd7a42'},{t:'Зелья ×2',pot:2,w:18,c:'#c2303a'},{t:'Серебро',cu:()=>100*Math.min(99,Math.round(10.8*S.lv)),w:16,c:'#c5ced8'},{t:'Эликсир',big:1,w:7,c:'#f09a2a'},{t:'Зелья ×4',pot:4,w:12,c:'#e0485a'},{t:'Золото',cu:()=>10000*Math.max(1,Math.round(S.lv*.36)),w:10,c:'#f1b23a'},{t:'Алмаз',dia:1,w:3,c:'#5ee0f0'},{t:'Опыт',x:()=>R0(need()*.25),w:12,c:'#9be8b6'}];
 const ACH0=[
  {id:'k1',n:'Первая кровь',d:'Победи первого врага',v:()=>S.st.k,g:1,r:{cu:200}},
  {id:'k50',n:'Охотник',d:'Одержи 50 побед',v:()=>S.st.k,g:50,r:{pot:3}},
@@ -1471,7 +1471,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.16.1 · тест',SWV='tz-v57';
+const VER='0.16.2 · тест',SWV='tz-v58';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
