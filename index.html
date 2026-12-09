@@ -235,7 +235,7 @@ details.rules{margin-top:12px;border-top:1px solid #ffffff14;padding-top:10px}de
 .wb{border-color:#ff7a3a66}.wb.rdy{box-shadow:0 0 0 1px #ff7a3a55,0 8px 30px #ff5a2a22}.dly{border-color:#f4b94255}
 .setc{border-color:#f4b94244}.setl{font-weight:600}
 .tg{min-width:64px}.tg.on{background:var(--acc);color:#0b1220;border-color:var(--acc)}
-.icb{all:unset;cursor:pointer;display:block;border-radius:12px}.icb:focus-visible{outline:2px solid var(--acc)}
+.icb{all:unset;cursor:pointer;display:block;border-radius:12px}.nmk{cursor:pointer;text-decoration:underline dotted #d8a65088;text-underline-offset:3px}.lootb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin-left:6px;vertical-align:middle}.lootb .ico{width:40px;height:40px;flex:none}.lootb i{font-style:normal;font-size:12px;color:var(--acc);opacity:.85}.rew>div:has(.lootb){display:flex;align-items:center;flex-wrap:wrap}.iov{z-index:40}.infight .ibtn button:not([data-infox]){display:none}.icb:focus-visible{outline:2px solid var(--acc)}
 .iov{position:fixed;inset:0;background:rgba(5,9,16,.72);display:flex;align-items:flex-end;justify-content:center;z-index:30;padding:12px;backdrop-filter:blur(3px)}.iov.an{animation:fd .2s ease-out}
 .icard{width:100%;max-width:460px;max-height:86vh;overflow:auto;position:relative;border-color:var(--rc);box-shadow:0 0 0 1px var(--rc),0 -10px 40px #0008;margin-bottom:calc(8px + env(safe-area-inset-bottom));background:var(--card,#16233a)}.icard.an{animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
@@ -1145,7 +1145,7 @@ function altarCard(){const q=S.hq,h=HQ[q.s];let body;
  return `<div class="card npc altar${r?' rdy':''}"><div class="row">${face(ALTAR)}<div class="sp"><h3 style="font-size:19px;color:#d9c2ff">Хранитель алтаря</h3><div class="mut">Древний алтарь · круг ${Math.min(q.s+1,5)} из 5</div></div>${r?'<span class="qmark">!</span>':''}</div>${body}</div>`}
 /* ---------- лут ---------- */
 function lootPick(lv){const t=cl(R0(lv/2),1,7),pool=Object.entries(I).filter(([k,i])=>i.t===t&&!i.L&&!i.q&&['w','o','h','b','f'].includes(i.s)&&i.cu);return pool.length?pick(pool)[0]:null}
-function giveLoot(k,rw){if(!k)return;const i=I[k];if(S.own.includes(k)){const v=R0(i.cu*.3);S.cu+=v;rw.push(`Добыча: ${iname(i)}, такая уже есть, продана за ${money(v,1)}`)}else{S.own.push(k);rw.push(`<b>Добыча:</b> ${iname(i)}`)}}
+function giveLoot(k,rw){if(!k)return;const i=I[k];if(S.own.includes(k)){const v=R0(i.cu*.3);S.cu+=v;rw.push(`Добыча: ${iname(i)}, такая уже есть, продана за ${money(v,1)}`)}else{S.own.push(k);rw.push(`<b>Добыча:</b><button class="lootb" data-info="${k}">${itemIcon(upI(k))}<span>${iname(i)}</span><i>смотреть ›</i></button>`)}}
 const upSpent=k=>{const i=I[k],base=i.dia?i.dia*15000:Math.max(400,i.cu||400);let t=0;for(let u=0;u<upL(k);u++)t+=R0(base*.12*(u+1)+200*(u+1));return t};
 const sellP=k=>R0((I[k].cu||0)*.3+upSpent(k)*.25);
 const canSell=k=>{const i=I[k];return i&&!i.L&&!i.q&&i.cu>0&&!Object.values(S.eq).includes(k)};
@@ -1303,7 +1303,7 @@ function cmpEq(k){const i=upI(k),ek=S.eq[I[k].s];if(!ek||ek===k)return '';const 
  if(i.s==='w')add('урон',R0((i.mn+i.mx)/2),R0((e.mn+e.mx)/2));['ar','bl','acc','uv','kr','str','agi','vit'].forEach(s=>add(SN[s],i[s]||0,e[s]||0));
  return d.length?`<span class="st2">Против надетого: ${d.join(', ')}</span>`:''}
 function bagRow(k){const i=upI(k),on=S.eq[I[k].s]===k,u=upL(k),cst=u<10&&I[k].s!=='t'&&k!=='rag'&&k!=='nw0'?upCost(k):0,low=S.lv<(I[k].lv||1);
- return `<div class="it bagit${on?' on':''}">${icb(k,i)}<div class="sp"><b>${iname(i)}</b>${on?' <span class="eqb">надето</span>':''}<span class="mut" style="font-size:12px"> · ${SLOT[I[k].s]}${I[k].lv?`, ${I[k].lv} ур.`:''}</span>${statTxt(i)}${setTag(k)}${on?'':cmpEq(k)}${low?`<span class="st2" style="color:#ff8f84">Нужен ${I[k].lv} уровень</span>`:''}
+ return `<div class="it bagit${on?' on':''}">${icb(k,i)}<div class="sp"><b class="nmk" data-info="${k}">${iname(i)}</b>${on?' <span class="eqb">надето</span>':''}<span class="mut" style="font-size:12px"> · ${SLOT[I[k].s]}${I[k].lv?`, ${I[k].lv} ур.`:''}</span>${statTxt(i)}${setTag(k)}${on?'':cmpEq(k)}${low?`<span class="st2" style="color:#ff8f84">Нужен ${I[k].lv} уровень</span>`:''}
  ${cst?`<span class="st2">Заточка до +${u+1}: ${upGain(k)} · шанс ${UPC[u]} из 100</span>`:u>=10?'<span class="st2" style="color:#ffd36a">Заточено до предела</span>':''}</div>
  <div class="bcol">${on?(['h','f','a','o'].includes(I[k].s)?`<button data-off="${I[k].s}">Снять</button>`:''):`<button data-eq="${k}" ${low?'disabled':''}>Надеть</button>`}${cst?`<button data-forge="${k}" class="frg" ${S.cu>=cst?'':'disabled'}>Заточить ${money(cst,1)}</button>`:''}${canSell(k)?`<button data-sell="${k}" class="sell">Продать ${money(sellP(k),1)}</button>`:''}</div></div>`}
 function bag(){const all=[...new Set(Object.values(S.eq).filter(Boolean).concat(S.own))].filter(k=>I[k]&&k!=='nw0'&&k!=='rag'),ord='wohbfa';
@@ -1471,7 +1471,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&I[S.eq.w].c==='berserk';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.16.2 · тест',SWV='tz-v58';
+const VER='0.16.3 · тест',SWV='tz-v59';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1539,7 +1539,7 @@ function hero(){const p=pst(),c=cc(),st=[['str','Сила','+1 к урону з�
  <div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Характеристики</h3>${S.pts?`<span style="color:var(--acc);font-weight:700">Свободно: ${S.pts}</span>`:''}</div>
  ${st.map(([k,n,d])=>`<div class="stp"><div>${n}<div class="mut" style="font-size:13px">${d}</div></div><b>${S[k]}</b><button data-up="${k}" ${S.pts?'':'disabled'} aria-label="Повысить: ${n}">+</button></div>`).join('')}
  <div class="row" style="margin-top:10px"><span class="mut sp">Перераспределить очки${S.respN?'':' (первый раз бесплатно)'}. Свитки остаются.</span><button id="resp" ${S.cu<respCost()?'disabled':''}>${respCost()?money(respCost(),1):'Бесплатно'}</button></div></div>
- <div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Сумка</h3><button data-go="bag">Открыть сумку</button></div>${S.own.filter(k=>!Object.values(S.eq).includes(k)).map(k=>`<div class="it">${icb(k)}<div class="sp"><b>${iname(upI(k))}</b>${statTxt(upI(k))}</div><div class="bcol"><button data-eq="${k}">Надеть</button>${canSell(k)?`<button data-sell="${k}" class="sell">Продать ${money(sellP(k),1)}</button>`:''}</div></div>`).join('')||'<p class="mut">Пусто</p>'}
+ <div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Сумка</h3><button data-go="bag">Открыть сумку</button></div>${S.own.filter(k=>!Object.values(S.eq).includes(k)).map(k=>`<div class="it">${icb(k)}<div class="sp"><b class="nmk" data-info="${k}">${iname(upI(k))}</b>${statTxt(upI(k))}</div><div class="bcol"><button data-eq="${k}">Надеть</button>${canSell(k)?`<button data-sell="${k}" class="sell">Продать ${money(sellP(k),1)}</button>`:''}</div></div>`).join('')||'<p class="mut">Пусто</p>'}
  <div class="it"><div class="sp"><b>Зелья лечения: ${S.pot}</b><span class="st2">+${potH()} здоровья</span></div><button data-drink="pot" ${S.pot&&S.hp<maxHp()?'':'disabled'}>Выпить</button></div><div class="it"><div class="sp"><b>Эликсиры феникса: ${S.big}</b><span class="st2">полное здоровье</span></div><button data-drink="big" ${S.big&&S.hp<maxHp()?'':'disabled'}>Выпить</button></div></div>
  <div class="card"><h3 style="font-size:20px">Таланты</h3><p class="mut" style="margin:6px 0 0">На 2, 4, 6, 8, 10, 12 и 14 уровне выбери один талант из трёх. Таланты работают с любым классом.</p><p style="margin:6px 0 0;font-size:15px">Ранг талантов: <b style="color:var(--acc)">${RIM[talR()]}</b>${talR()?` · бонусы ×${talM().toFixed(1).replace('.',',')}`:''}. ${S.lv<15?`На ${(talR()+1)*5} уровне все таланты станут сильнее.`:'Это высший ранг.'}</p>
  ${TAL.map((r,ri)=>{const ch=S.tal[ri],lock=S.lv<r.lv;return `<div class="trow${!lock&&!ch?' new':''}"><div class="mut">${r.lv} уровень${lock?' · закрыто':ch?'':' · <b style="color:var(--acc)">выбери</b>'}</div><div class="tg">${r.o.map(([id,n])=>`<button data-tal="${ri}:${id}" class="${ch===id?'on':''}" ${lock||ch?'disabled':''}><b>${n}</b>${statTxt(talI(id))}</button>`).join('')}</div></div>`}).join('')}
@@ -1910,7 +1910,9 @@ document.addEventListener('click',ev=>{
  if(t.id==='snd'){snd=!snd;if(!snd)music(null);try{localStorage.setItem(KEY+'_snd',snd?'1':'0')}catch(e){}if(snd)sfx('coin');if(!busy)render();return}
  if(t.id==='start'){const n=($('#nm').value||'').trim()||'Безымянный';
   S={name:n,lv:1,exp:0,cu:150,dia:0,str:5,agi:5,acc:5,vit:5,pts:0,hp:0,eq:startEq(),own:['nw0','rag','berserkw0','roguew0','guardw0','apostw0'],pot:2,big:0,q:0,qc:0,tal:[],nq:{},nc:{},bty:null,st:{k:0,cr:0,bl:0,dg:0,bs:0,ern:0,aw:0,dc:0,upmax:0},hq:{s:0,acc:0,base:0},perm:{},up:{},ar:{r:1000,w:0,l:0,opp:null},dun:null,wh:'',ach:{},tut:0,scr:{},respN:0,opt:{}};S.hp=maxHp();save();render();return}
- if(F){if(d.a&&!F.end){F.atk=d.a;return syncCtrl()}if(d.b&&!F.end){F.blk=d.b;return syncCtrl()}
+ if(F){if(d.info){infoK=d.info;infoCtx='fight';infoNew=1;document.querySelectorAll('.iov').forEach(e=>e.remove());document.body.insertAdjacentHTML('beforeend',itemCard());const o=document.querySelector('.iov');if(o)o.classList.add('infight');return}
+  if(d.infox){if(t.classList.contains('iov')&&ev.target!==t)return;infoK=null;document.querySelectorAll('.iov').forEach(e=>e.remove());return}
+  if(d.a&&!F.end){F.atk=d.a;return syncCtrl()}if(d.b&&!F.end){F.blk=d.b;return syncCtrl()}
   if(t.id==='auto'){autoF=!autoF;if(autoF)autoStep();else{const b=$('#auto');if(b){b.classList.remove('on');b.firstChild.textContent='Автобой'}}return}
   if(busy)return;
   if(t.id==='hit')return turn('hit');if(t.id==='skill')return turn('skill');if(t.id==='ult')return turn('ult');if(t.id==='pot')return turn('pot');
@@ -1918,7 +1920,7 @@ document.addEventListener('click',ev=>{
   if(t.id==='dgnext'&&S.dun){if(S.dun.ev)S.dun.ev=null;const l=LOC.find(x=>x.id===S.dun.loc),[id,e]=dgEnemy(l,S.dun.f);F=null;startFight(id,l.id,e,S.dun.f);window.scrollTo(0,0);return}
   if(t.id==='dgquit'){S.dun=null;S.hp=maxHp();curLoc=F.loc;F=null;scr='loc';msg='Ты выбрался из подземелья и перевязал раны. Сундук остался внизу.';save();render();return}
   if(t.id==='flee'){if(Math.random()*100<fleeCh()){if(F.dg)S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Тебе удалось сбежать.';render();return}return turn('flee')}
-  if(t.id==='done'){const w=F.end.w,ar=F.end.arena;curLoc=F.loc;F=null;if(window.__upd){save();window.__newv?hardUpd():location.reload();return}scr=ar?'arena':w?'loc':'city';save();render();window.scrollTo(0,0)}return}
+  if(t.id==='done'){infoK=null;const w=F.end.w,ar=F.end.arena;curLoc=F.loc;F=null;if(window.__upd){save();window.__newv?hardUpd():location.reload();return}scr=ar?'arena':w?'loc':'city';save();render();window.scrollTo(0,0)}return}
  if(d.sc){const el=document.getElementById('sc-'+d.sc);if(el)el.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});return}
  if(d.go){scr=d.go;resetArm=false;bagArm=false;tryOn=null;render();window.scrollTo(0,0);return}
  if(t.id==='spin'){spin();return}
