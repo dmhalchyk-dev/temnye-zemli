@@ -339,7 +339,7 @@ input,textarea{background:#1a110a!important;border:1px solid #7a5a32!important;c
 .town{position:relative;margin-top:12px;border:2px solid #8a6538;border-radius:12px;overflow:hidden;height:230px;box-shadow:inset 0 0 0 3px #1a110a}.town svg{width:100%;height:100%;display:block}.town .tt{position:absolute;left:12px;top:8px;text-shadow:0 2px 6px #000;pointer-events:none}.town h2{font-size:20px}.town .tt .mut{font-size:12.5px}
 .hot{cursor:pointer}.hot:active{opacity:.75}.flk{animation:flk 2.4s ease-in-out infinite}@keyframes flk{50%{opacity:.55}}
 .walk1{animation:walk 26s linear infinite}.walk2{animation:walk 34s linear infinite reverse;animation-delay:-12s}@keyframes walk{from{transform:translateX(-20px)}to{transform:translateX(420px)}}
-.pmap{margin-top:12px;border-radius:12px;overflow:hidden;filter:drop-shadow(0 6px 14px #000a)}.pmap svg{width:100%;height:auto;display:block}.mlock{opacity:.85}
+.pmap text{paint-order:stroke;stroke:#f1e2bf;stroke-width:3px;stroke-linejoin:round}.pmap g[transform] text{stroke:none}.pmap{margin-top:12px;border-radius:12px;overflow:hidden;filter:drop-shadow(0 6px 14px #000a)}.pmap svg{width:100%;height:auto;display:block}.mlock{opacity:.85}
 .pin{animation:pin 1.6s ease-in-out infinite}@keyframes pin{50%{transform:translateY(-3px)}}
 html.rm .walk1,html.rm .walk2,html.rm .pin,html.rm .flk{animation:none}
 .seg .on,.tabs .on{background:linear-gradient(#5a3a14,#3a2408)!important;border-color:var(--acc)!important;color:#f3d9a4!important}
@@ -1435,6 +1435,14 @@ function mapArt(){const ids=LOC.map(l=>l.id),pts=ids.map(i=>MAPP[i]||[200,160]);
  return `<div class="pmap"><svg viewBox="0 0 400 300"><defs><radialGradient id="pm1" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#f1e2bf"/><stop offset=".75" stop-color="#dcc08a"/><stop offset="1" stop-color="#a8844a"/></radialGradient><filter id="pmr"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter></defs>
  <rect x="6" y="6" width="388" height="288" rx="10" fill="url(#pm1)" filter="url(#pmr)"/><rect x="14" y="14" width="372" height="272" rx="6" fill="none" stroke="#8a6a3a" stroke-width="1.4" stroke-dasharray="1 3"/>
  <path d="M18 40 q30 10 60 -4 M330 285 q20 -18 50 -10 M20 290 q40 -30 0 -60" stroke="#6a8aa8" stroke-width="3" fill="none" opacity=".5"/>
+ <g opacity=".75">${[[26,112,1],[150,58,.9],[178,42,1.1],[232,36,.9],[128,120,.7],[388,70,.8]].map(([x,y,k])=>`<path d="M${x-12*k} ${y+8*k} L${x} ${y-10*k} L${x+12*k} ${y+8*k}" fill="#d0b27c" stroke="#7a5a32" stroke-width="1.3"/><path d="M${x} ${y-10*k} L${x+5*k} ${y+8*k} M${x+3*k} ${y-3*k} l3 2 M${x+5*k} ${y+2*k} l3 2" stroke="#7a5a32" stroke-width="1"/>`).join('')}
+ ${[[18,214],[26,222],[96,284],[106,278],[162,248],[170,256],[34,190],[220,262],[230,258]].map(([x,y])=>`<path d="M${x} ${y+5} v-3 M${x-4} ${y+2} l4 -9 l4 9z" fill="#6a7a3a" stroke="#4a3a1a" stroke-width=".8"/>`).join('')}
+ <ellipse cx="196" cy="228" rx="22" ry="9" fill="#9ab4b8" stroke="#6a8aa8" stroke-width="1.2" opacity=".8"/><path d="M184 228 q3 -2 6 0 M198 231 q3 -2 6 0" stroke="#5a7a98" stroke-width=".9" fill="none"/>
+ ${[[372,190],[386,206],[360,206]].map(([x,y])=>`<path d="M${x-10} ${y} q10 -7 20 0" stroke="#a8844a" stroke-width="1.4" fill="none"/>`).join('')}
+ <path d="M300 292 q8 -4 16 0 q8 4 16 0 M340 296 q8 -4 16 0 q8 4 16 0" stroke="#6a8aa8" stroke-width="1.4" fill="none"/>
+ <path d="M372 238 q5 -9 10 0 M384 238 q5 -9 10 0" stroke="#3a6a6a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M394 238 q4 -6 2 -10 l3 -1" stroke="#3a6a6a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M366 240 q14 3 32 0" stroke="#6a8aa8" stroke-width="1" fill="none"/>
+ <g transform="translate(316 276)"><path d="M-8 0 h16 l-3 4 h-10z" fill="#6a4a2a"/><path d="M0 0 v-11 l7 8z" fill="#f1e2bf" stroke="#6a4a2a" stroke-width=".8"/></g></g>
+ <g transform="translate(196 22)"><path d="M-86 -8 h172 l-8 8 l8 8 h-172 l8 -8z" fill="#b8402a" stroke="#6a1a10" stroke-width="1"/><path d="M-86 -8 l-10 4 l6 4 l-6 4 l10 4" fill="#8a2a1a"/><path d="M86 -8 l10 4 l-6 4 l6 4 l-10 4" fill="#8a2a1a"/><text y="4" text-anchor="middle" font-size="11" font-family="Georgia,serif" fill="#f6ead0" font-weight="700" letter-spacing=".5">Долина Тёмных Земель</text></g>
  <path d="${road}" stroke="#7a5a32" stroke-width="3.2" fill="none" stroke-dasharray="7 5" stroke-linecap="round"/>
  <g transform="translate(360 40)"><circle r="16" fill="none" stroke="#7a5a32"/><path d="M0 -14 l4 14 l-4 14 l-4 -14z" fill="#7a5a32"/><text y="-18" text-anchor="middle" font-size="9" font-family="Georgia,serif" fill="#5a3a1a">С</text></g>
  <g class="hot" data-go="city"><path d="M18 280 v-16 l7 -7 l7 7 v16z M32 280 v-12 l6 -6 l6 6 v12z" fill="#5a3a2a"/><text x="34" y="296" font-size="9" font-family="Georgia,serif" fill="#3a2410" text-anchor="middle">Вейлхольм</text></g>
@@ -1477,7 +1485,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].c==='berserk';
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.17.0 · тест',SWV='tz-v66';
+const VER='0.17.1 · тест',SWV='tz-v67';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
