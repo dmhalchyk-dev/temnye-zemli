@@ -269,6 +269,10 @@ html:not(.lively) .rig .glw{animation:none}
 html:not(.lively) .ftr.chg .rig{animation:none;filter:drop-shadow(0 0 8px #ff3b2a)}
 html:not(.lively) .ftr.chg::before{content:"";position:absolute;left:4%;right:4%;top:6%;bottom:0;border-radius:50%;background:radial-gradient(closest-side,#ff3b2a70,#ff3b2a00);animation:chgg .9s ease-in-out infinite;pointer-events:none;z-index:0}
 @keyframes chgg{50%{opacity:.2}}
+/* крылья, шарф, хвост призрака, святые искры: без «Живых поз» играют короткими порывами (класс .mv), в остальное время стоят на паузе и не перерисовывают фигуру */
+html:not(.lively) svg.rig :is(.gtl,.hmt>g,.scf,.wng){animation-play-state:paused}html:not(.lively) svg.rig.mv :is(.gtl,.hmt>g,.scf,.wng){animation-play-state:running}
+html:not(.lively) svg.rig .zone.thr{animation:none}
+html:not(.lively) .stage.low{animation:none}html:not(.lively):not(.rm) .stage.low::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:inherit;box-shadow:inset 0 0 60px #f0544aaa;animation:lowo 1.3s ease-in-out infinite}@keyframes lowo{0%,100%{opacity:.15}50%{opacity:1}}
 html:not(.lively) .lgx circle{animation:none;opacity:0}html:not(.lively) .lgx.on circle{animation:lgs 1.9s ease-in-out 1}html:not(.lively) .lge{animation:none;opacity:.7}
 svg.sdl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}svg.sdl .sdr,svg.sdl .sdr2{animation:none}
 .sdl1{animation:sdl 46s ease-in-out infinite alternate}.sdl2{animation:sdl 31s ease-in-out infinite alternate-reverse}
@@ -977,14 +981,18 @@ function wolf(o){const id=++uid,c=o.c,c2=o.c2,cl2=o.cl,k=o.k||1;
   <g class="eye j" style="transform-origin:141px 105.7px;animation-delay:-${(id%7)*.6}s"><path d="M137.5 106 Q141 103.2 145 105.6 Q141 108 137.5 106Z" fill="${o.eye}"/><circle cx="141.4" cy="105.7" r="1.1" fill="#111"/></g><path d="M136.5 105.6 Q141 101.6 146.4 105" stroke="#111" stroke-width="1" fill="none"/>
   <path d="M124 112 l-4 4 l5 -1 l-3 5 l5 -2" stroke="${cl2}" stroke-width="1.4" fill="none"/><path d="M152 121 l1.4 3 l1.4 -3 l1.4 3" stroke="#fff" stroke-width="1" fill="none"/><path d="M121 116 L113 120 L119 122 L112 128 L120 127 L116 134 L124 128Z" fill="${c2}"/><path d="M149 119.6 Q155 123.6 161 119.8" stroke="#5a1a14" stroke-width="1.6" fill="#7a2a20"/><path d="M151.4 119.6 l.9 4.2 l1.3 -4.1 M157.4 119.8 l.9 3.8 l1.2 -3.8" fill="#fffaf0" stroke="#3a2a20" stroke-width=".5"/><path d="M134 101 Q140 97.6 146 100.4" stroke="${c2}" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
  </g>`}
-function fig(lk,opt){opt=opt||{};const ZY=lk.sh==='wolf'?ZYW:ZYH;
+// кэш рисунка фигуры: одинаковая внешность не пересобирается, а в бою svg переносится между перерисовками без разбора заново
+const FIGC=new Map();let FKEEP=null,SKEEP=false,AKEEP=false,PLAYN=0;const fhs=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
+function figIn(lk){const k=JSON.stringify(lk);let r=FIGC.get(k);if(r===undefined){r=lk.sh==='wolf'?wolf(lk):hum({...lk});if(FIGC.size>40)FIGC.delete(FIGC.keys().next().value);FIGC.set(k,r)}return r}
+function fig(lk,opt){opt=opt||{};const ZY=lk.sh==='wolf'?ZYW:ZYH;const fk=fhs(JSON.stringify([lk,opt.zk||0,opt.mir||0,opt.cls||'',opt.still||0]));
+ if(FKEEP&&FKEEP.has(fk)){FKEEP.delete(fk);return `${lk.aura&&!opt.still?`<i class="lgau" style="--aura:${lk.aura}"></i>`:''}<svg data-fk="${fk}" data-keep="1"></svg>`}
  const zs=opt.zk?Z.map(z=>`<rect class="zone${opt.sel===z?' on':''}${opt.thr===z?' thr':''}" data-${opt.zk}="${z}" x="6" y="${ZY[z][0]}" width="${lk.sh==='wolf'?164:148}" height="${ZY[z][1]-ZY[z][0]}" rx="10"><title>${ZN[z]}</title></rect>`).join(''):'';
- return `${lk.aura&&!opt.still?`<i class="lgau" style="--aura:${lk.aura}"></i>`:''}<svg viewBox="0 0 ${lk.sh==='wolf'?176:160} 240" class="rig ${opt.cls||''}${lk.aura?' leg':''}" ${lk.aura?`style="--aura:${lk.aura}"`:''} role="img" aria-label="Персонаж"><g ${opt.mir?`transform="translate(${lk.sh==='wolf'?176:160} 0) scale(-1 1)"`:''}>${lk.sh==='wolf'?wolf(lk):hum({...lk})}</g>${zs}</svg>`}
+ return `${lk.aura&&!opt.still?`<i class="lgau" style="--aura:${lk.aura}"></i>`:''}<svg viewBox="0 0 ${lk.sh==='wolf'?176:160} 240" class="rig ${opt.cls||''}${lk.aura?' leg':''}" ${lk.aura?`style="--aura:${lk.aura}"`:''} role="img" aria-label="Персонаж" data-fk="${fk}"><g ${opt.mir?`transform="translate(${lk.sh==='wolf'?176:160} 0) scale(-1 1)"`:''}>${figIn(lk)}</g>${zs}</svg>`}
 function heroLook(eq){const it=s=>eq[s]?I[eq[s]]:null,L=eqItems(eq).find(i=>i.L);
  const wl=(it('w')||I.nw0).lk,wu=upL(eq.w);
  return {skin:'#efc4a0',skinD:'#c08a63',hair:'#6a3c20',beard:1,eye:'#3a5a7a',body:(it('b')||I.rag).lk,pants:'#3a3326',boots:it('f')?it('f').lk:null,helm:it('h')?it('h').lk:null,w:wu>=7&&!wl.g?{...wl,g:wu>=10?'#ff8a3a':'#ffd36a'}:wl,off:it('o')?it('o').lk:null,amu:it('a')?it('a').lk:null,cl:clsOf(eq),aura:L?(L.lk.g||'#b06bff'):null}}
 const startEq=()=>({w:'nw0',o:null,h:null,b:'rag',f:null,a:null});
-function portrait(eq){return `<svg viewBox="64 15 45 45" class="still">${hum({...heroLook(eq),aura:null})}</svg>`}
+function portrait(eq){return `<svg viewBox="64 15 45 45" class="still">${figIn({...heroLook(eq),aura:null})}</svg>`}
 const icb=(k,i)=>`<button class="icb" data-info="${k}" aria-label="Характеристики: ${I[k].n}">${itemIcon(i||upI(k))}</button>`;
 function itemIcon(it){const id=++uid,lk=it.lk,o={skin:'#d9b08c',skinD:'#a8795a',pants:'#33405a'};let s='';
  if(it.s==='w'||(it.s==='o'&&lk.k==='dagger')){const sc=lk.k==='staff'?.46:lk.k==='dagger'?.95:.64,dy=lk.k==='dagger'?14:lk.k==='staff'?44:34;s=`<g transform="rotate(40) scale(${sc}) translate(0 ${dy})">${weapon(lk,id)}</g>`}
@@ -1118,7 +1126,13 @@ window.render_game_to_text=()=>{try{if(!S)return JSON.stringify({screen:'create'
 function _render(){syncRM();const app=$('#app');
  if(!S){app.innerHTML=create();enter('create');return}
  if(infoK&&infoCtx!=='shop'&&!(S.own.includes(infoK)||Object.values(S.eq).includes(infoK)))infoK=null;
- if(F){app.innerHTML=top()+`<div class="wrap">${fight()}</div>`+(F.end?endPanel():'');enter('fight');if(!F.intro){F.intro=1;requestAnimationFrame(intro)}if(F.end&&!F.end.shown){F.end.shown=1;celebrate()}return}
+ if(F){// бой перерисовывается после каждого обмена ударами: фон, частицы и фигуры не собираются и не разбираются заново, а переносятся
+ const reuse=F.intro&&!busy&&!PLAYN,keep={},bgK=reuse?['svg.bg','svg.sdl1','svg.sdl2','.amb'].map(q=>document.querySelector('#cam>'+q)):[];
+ if(reuse)document.querySelectorAll('#arena .ftr>svg.rig[data-fk]').forEach(v=>{if(!keep[v.dataset.fk])keep[v.dataset.fk]=v});
+ FKEEP=new Set(Object.keys(keep));SKEEP=!!(bgK[0]&&bgK[1]&&bgK[2]);AKEEP=!!bgK[3];let html;try{html=top()+`<div class="wrap">${fight()}</div>`+(F.end?endPanel():'')}finally{FKEEP=null}
+ app.innerHTML=html;
+ document.querySelectorAll('#arena svg[data-keep]').forEach(v=>{const o=keep[v.dataset.fk];if(!o)return;v.replaceWith(o);o.querySelectorAll('.zone').forEach(z=>{const a=z.dataset.a,b=z.dataset.b;z.classList.toggle('on',a?a===F.atk:b===F.blk);z.classList.toggle('thr',!!b&&b===F.chg)})});
+ if(SKEEP){const ph=$('#kpbg');if(ph)ph.replaceWith(bgK[0],bgK[1],bgK[2])}if(AKEEP){const pa=$('#kpamb');if(pa)pa.replaceWith(bgK[3])}SKEEP=AKEEP=false;enter('fight');if(!F.intro){F.intro=1;requestAnimationFrame(intro)}if(F.end&&!F.end.shown){F.end.shown=1;celebrate()}return}
  const body={city,map,shop,hero,loc,arena,bag,quests,dgev:dgEvent}[scr]();
  app.innerHTML=top()+`<div class="wrap">${msg?`<div class="card msg">${msg}</div>`:''}${body}</div>`+nav()+(infoK?itemCard():'');msg='';enter(scr)}
 function celebrate(){const e=F.end;if(!e.w)return;sfx('win');if(e.lv)setTimeout(()=>sfx('lvl'),450);
@@ -1445,8 +1459,8 @@ function city(){const rest=20*S.lv;
  ${wheelCard()}
  <div class="card"><div class="row"><div class="sp"><h3 style="font-size:20px">Лавка у ворот</h3><div class="mut">Оружие, броня, зелья, свитки и заточка</div></div><button data-go="shop">Открыть</button></div></div>`}
 let openLoc=null;
-const mobFace=lk=>{const k=lk.k||1;if(lk.sh==='wolf'){const cx=84+(142-84)*k,cy=232-(232-106)*k,w=56*k;return `<div class="ava mf"><svg viewBox="${cx-w/2} ${cy-w/2} ${w} ${w}" class="still">${wolf(lk)}</svg></div>`}
- const cx=82+(85-82)*k,cy=232-(232-39)*k,w=46*k;return `<div class="ava mf"><svg viewBox="${cx-w/2} ${cy-w/2} ${w} ${w}" class="still">${hum({...lk})}</svg></div>`};
+const mobFace=lk=>{const k=lk.k||1;if(lk.sh==='wolf'){const cx=84+(142-84)*k,cy=232-(232-106)*k,w=56*k;return `<div class="ava mf"><svg viewBox="${cx-w/2} ${cy-w/2} ${w} ${w}" class="still">${figIn(lk)}</svg></div>`}
+ const cx=82+(85-82)*k,cy=232-(232-39)*k,w=46*k;return `<div class="ava mf"><svg viewBox="${cx-w/2} ${cy-w/2} ${w} ${w}" class="still">${figIn(lk)}</svg></div>`};
 function diff(lv){const d=lv-S.lv;return d<=-2?['#b4a27e','легко']:d<=0?['#5fd890','по силам']:d===1?['#f4b942','трудно']:['#ff6a5a','опасно']}
 function mobRow(id,l,boss){const e=EN[id],[dc,dt]=diff(e.lv);return `<div class="mob">${mobFace(e.lk)}<div class="sp"><b>${e.n}</b>${boss?' <span class="bossb">босс</span>':''}<div class="st2"><span style="color:${dc}">${e.lv} ур. · ${dt}</span> · ${ROLE[e.r].n}${e.fx?` · <span style="color:#cdb2ff">${Object.keys(e.fx).map(f=>FXD[f].n).join(', ')}</span>`:''}</div></div><button class="${boss?'pri':''}" data-mob="${id}" data-l="${l.id}">Бой</button></div>`}
 let curLoc='forest';
@@ -1507,7 +1521,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].c==='berserk';
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.17.6 · тест',SWV='tz-v72';
+const VER='0.17.7 · тест',SWV='tz-v73';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1594,8 +1608,8 @@ function startFight(id,loc,eo,dgf){autoF=false;const e=eo||EN[id],c=cc(),dbuff=d
 const zIcon=z=>`<svg viewBox="0 0 12 22"><circle cx="6" cy="3" r="2.6" fill="${z==='head'?'currentColor':'#ffffff40'}"/><rect x="2.5" y="6.5" width="7" height="5" rx="1.5" fill="${z==='chest'?'currentColor':'#ffffff40'}"/><rect x="3" y="12" width="6" height="3.5" rx="1" fill="${z==='belly'?'currentColor':'#ffffff40'}"/><rect x="3" y="16" width="2.6" height="6" rx="1" fill="${z==='legs'?'currentColor':'#ffffff40'}"/><rect x="6.4" y="16" width="2.6" height="6" rx="1" fill="${z==='legs'?'currentColor':'#ffffff40'}"/></svg>`;
 function fight(){const e=F.e,c=CL[cc()],ready=F.atk&&F.blk,pf=fxSum(S.eq),se=F.st.e,sp=F.st.p,dt=[];
  if(se.bleed)dt.push('враг истекает кровью');if(se.poison)dt.push(`на враге яд ×${se.poison}`);if(sp.bleed)dt.push('ты истекаешь кровью');if(sp.poison)dt.push(`на тебе яд ×${sp.poison}`);
- return `<div class="stage${S.hp<maxHp()*.3&&!F.end?' low':''}" id="arena"><div class="cam" id="cam">${scene(F.loc,'xMidYMax').replace('<svg','<svg class="bg"')}
- ${amb((LOC.find(x=>x.id===F.loc)||{}).amb)}
+ return `<div class="stage${S.hp<maxHp()*.3&&!F.end?' low':''}" id="arena"><div class="cam" id="cam">${SKEEP?'<i id="kpbg"></i>':scene(F.loc,'xMidYMax').replace('<svg','<svg class="bg"')}
+ ${AKEEP?'<i id="kpamb"></i>':amb((LOC.find(x=>x.id===F.loc)||{}).amb)}
  <div class="ftr${F.bast>0?' bast':''}${F.evd?' evd':''}" id="me">${fig(heroLook(S.eq),{zk:'b',sel:F.blk,thr:F.chg,cls:'blkz'+(F.end&&!F.end.w?' dead':'')})}</div>
  ${PET[S.pet]&&!e.bot?`<div class="pet pet-${S.pet}">${petArt(S.pet)}</div>`:''}${(mcI(),F.mn)?F.mn.ja?`<div class="minion mja">${fig(F.mn.lk)}</div>`:`<div class="minion"><svg viewBox="-30 -50 60 100"><path d="M-16 46 Q-22 10 -14 -14 Q-10 -40 0 -42 Q10 -40 14 -14 Q22 10 16 46 Q10 38 6 46 Q0 36 -6 46 Q-10 38 -16 46Z" fill="#2a6a64" opacity=".85"/><path d="M-12 -10 Q0 -34 12 -10 Q10 -2 0 -1 Q-10 -2 -12 -10Z" fill="#0a2a28"/><circle cx="-4" cy="-14" r="2.2" fill="#7fffd8"/><circle cx="5" cy="-14" r="2.2" fill="#7fffd8"/><path d="M-14 6 Q-26 0 -24 -10 M14 6 Q26 0 24 -10" stroke="#2a6a64" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M-8 14 q8 6 16 0 M-10 28 q10 6 20 0" stroke="#7fffd855" stroke-width="1.4" fill="none"/></svg></div>`:''}<div class="ftr${F.chg?' chg':''}" id="foe" data-w="${e.lk.sh==='wolf'?1:0}">${fig(e.lk,{zk:'a',sel:F.atk,mir:1,cls:'atkz'+(F.end&&F.end.w?' dead':'')})}</div></div><div class="hud"><div><div class="nm"><b style="color:${c.col}">${esc(S.name)}</b><span>${S.lv} ур.</span></div>${hpbar(S.hp,maxHp(),'hudMe')}</div><div class="r"><div class="nm"><b style="${e.n.length>16?'font-size:12.5px':e.n.length>12?'font-size:13.5px':''}">${esc(e.n)}</b><span>${e.lv} ур.</span></div>${hpbar(F.hp,e.hp,'hudFoe')}</div></div></div>
 ${S.tut<3&&!F.end?`<div class="coach" id="coach">${coachTxt()}</div>`:''}
@@ -1728,10 +1742,12 @@ function endPanel(){return `<div class="over"><div class="card">${F.end.w?'<div 
 const RM_OS=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM_OS;
 const opt=k=>S&&S.opt?S.opt[k]:undefined;const syncRM=()=>{RM=RM_OS||!!opt('rm');document.documentElement.classList.toggle('rm',RM);document.documentElement.classList.toggle('lively',!RM&&!!opt('lively'))};
 /* звук: синтез Web Audio, без файлов и сети */
+// буфер затухающего шума по длительности: раньше строился заново на каждый звук (десятки тысяч Math.random в главном потоке)
+const NZB={};function nzBuf(d){const n=Math.floor(AC.sampleRate*d),k=AC.sampleRate+':'+n;let b=NZB[k];if(!b){b=AC.createBuffer(1,n,AC.sampleRate);const a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);NZB[k]=b}return b}
 let AC=null,snd=true;try{snd=localStorage.getItem(KEY+'_snd')!=='0'&&localStorage.getItem('temnye_zemli_v4_snd')!=='0'}catch(e){}
 function sfx(k,wk){if(!snd)return;if(k==='hit'||k==='crit'||k==='ult'||k==='die')duck();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,out=AC.destination;
  const tone=(f,f2,d,type,v,dl)=>{const o=AC.createOscillator(),g=AC.createGain(),s0=t+(dl||0);o.type=type||'square';o.frequency.setValueAtTime(f*(0.96+Math.random()*.08),s0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s0+d);g.gain.setValueAtTime(v||.12,s0);g.gain.exponentialRampToValueAtTime(.001,s0+d);o.connect(g);g.connect(out);o.start(s0);o.stop(s0+d+.02)};
- const noise=(d,v,hp,dl)=>{const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp||800;g.gain.value=v||.2;s.connect(f);f.connect(g);g.connect(out);s.start(t+(dl||0))};
+ const noise=(d,v,hp,dl)=>{const b=nzBuf(d);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp||800;g.gain.value=v||.2;s.connect(f);f.connect(g);g.connect(out);s.start(t+(dl||0))};
  const WH={axe:()=>{noise(.16,.32,500);tone(140,45,.2,'sine',.32);tone(220,90,.1,'square',.06)},
   dagger:()=>{noise(.07,.22,3500);tone(1800,900,.05,'triangle',.05);noise(.05,.12,5000,.05)},
   sword:()=>{noise(.1,.22,1800);tone(760,420,.28,'triangle',.09);tone(1140,700,.18,'sine',.04)},
@@ -1761,7 +1777,7 @@ function music(key){if(!snd||!key){if(MU){const m=MU;MU=null;m.t.forEach(clearIn
   const r=MR[loc]||196,g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=boss?2200:1600;g.gain.value=0;lp.connect(g);g.connect(AC.destination);g.gain.setTargetAtTime(MV,AC.currentTime,1.5);
   const o=[r/2,r*(boss?.707:.75)].map((f,i)=>{const x=AC.createOscillator(),xg=AC.createGain();x.type=boss&&i?'sawtooth':'sine';x.frequency.value=f;xg.gain.value=i?(boss?.05:.1):.2;x.connect(xg);xg.connect(lp);x.start();return x});
   const T=[];const note=(f,d,v,type,dl)=>{const n=AC.createOscillator(),ng=AC.createGain(),t0=AC.currentTime+(dl||0);n.type=type||'triangle';n.frequency.value=f;ng.gain.setValueAtTime(0,t0);ng.gain.linearRampToValueAtTime(v,t0+.015);ng.gain.exponentialRampToValueAtTime(.001,t0+d);n.connect(ng);ng.connect(lp);n.start(t0);n.stop(t0+d+.05)};
-  const nz=(d,v,f,type,dl)=>{const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let k=0;k<n;k++)a[k]=(Math.random()*2-1)*(1-k/n);const sN=AC.createBufferSource(),fl=AC.createBiquadFilter(),ng=AC.createGain();sN.buffer=b;fl.type=type||'highpass';fl.frequency.value=f;ng.gain.value=v;sN.connect(fl);fl.connect(ng);ng.connect(g);sN.start(AC.currentTime+(dl||0))};
+  const nz=(d,v,f,type,dl)=>{const b=nzBuf(d);const sN=AC.createBufferSource(),fl=AC.createBiquadFilter(),ng=AC.createGain();sN.buffer=b;fl.type=type||'highpass';fl.frequency.value=f;ng.gain.value=v;sN.connect(fl);fl.connect(ng);ng.connect(g);sN.start(AC.currentTime+(dl||0))};
   const kick=v=>{const k=AC.createOscillator(),kg=AC.createGain(),t0=AC.currentTime;k.frequency.setValueAtTime(110,t0);k.frequency.exponentialRampToValueAtTime(38,t0+.18);kg.gain.setValueAtTime(v,t0);kg.gain.exponentialRampToValueAtTime(.001,t0+.22);k.connect(kg);kg.connect(g);k.start(t0);k.stop(t0+.25)};
   const maj=[0,2,4,7,9,12,14],min=[0,3,5,7,10,12,15];let step=0;
   if(mode==='city')T.push(setInterval(()=>{if(AC.state!=='running')return;const b=step++%8;if(b%2===0)note(r*Math.pow(2,pick(maj)/12),1.2,.13,'triangle');if(b===0)note(r/2*Math.pow(2,pick([0,5,7])/12),2,.1,'sine');if(Math.random()<.25)note(r*2*Math.pow(2,pick(maj)/12),.6,.05,'sine',.15)},360));
@@ -1785,6 +1801,8 @@ document.addEventListener('visibilitychange',()=>{if(AC){try{document.hidden?AC.
 /* hit-stop: короткая пауза всех анимаций в момент удара */
 let hsId=0;const hsPaused=new Set();
 setInterval(()=>{if(document.hidden||RM||opt('lively'))return;const es=document.querySelectorAll('svg.rig:not(.still) .eye');if(!es.length)return;const e=es[Math.floor(Math.random()*es.length)];e.classList.add('bk');setTimeout(()=>e.classList.remove('bk'),260)},1700);
+// порывы движения у крыльев, шарфа, хвостов и искр: по очереди у каждой фигуры, ~2.6 с из 6
+setInterval(()=>{if(document.hidden||RM||opt('lively'))return;document.querySelectorAll('svg.rig:not(.still)').forEach((v,i)=>{if(!v.querySelector('.gtl,.hmt,.scf,.wng'))return;setTimeout(()=>{v.classList.add('mv');setTimeout(()=>v.classList.remove('mv'),2600)},i*1500)})},6000);
 // искры легендарного оружия: вспышка раз в несколько секунд, а не непрерывно
 setInterval(()=>{if(document.hidden||RM||opt('lively'))return;const gs=document.querySelectorAll('svg.rig:not(.still) .lgx');gs.forEach(g=>g.classList.add('on'));if(gs.length)setTimeout(()=>gs.forEach(g=>g.classList.remove('on')),2000)},5200);
 function hitStop(ms){if(RM)return;const id=++hsId;document.getAnimations().filter(a=>a.playState==='running').forEach(a=>{a.pause();hsPaused.add(a)});setTimeout(()=>{if(id!==hsId)return;hsPaused.forEach(a=>{try{a.play()}catch(e){}});hsPaused.clear()},Math.min(ms,150))}
@@ -1830,14 +1848,14 @@ function auraFx(ps,c){if(RM||!$('#arena')||!ps.isConnected)return;const ar=$('#a
   d.animate([{opacity:0,transform:'scaleY(.5)'},{opacity:1,transform:'scaleY(1.04)',offset:.3},{opacity:.8,transform:'scaleY(.98)',offset:.6},{opacity:0,transform:'scaleY(1.1)'}],{duration:1300,easing:'ease-out'}).finished.then(()=>d.remove())}
  if(c==='apost'){const d=document.createElement('div');d.className='holy';d.style.cssText=`left:${b.x+b.w*.15}px;top:0;width:${b.w*.7}px;height:${b.y+b.h}px`;ar.appendChild(d);
   d.animate([{opacity:0,transform:'scaleX(.2)'},{opacity:1,transform:'scaleX(1)',offset:.25},{opacity:.85,offset:.7},{opacity:0,transform:'scaleX(1.3)'}],{duration:1400,easing:'ease-out'}).finished.then(()=>d.remove())}
- if(c==='rogue'){const sv=ps.querySelector('svg');[-1,1,-2].forEach((k,i)=>{const g=sv.cloneNode(true);g.classList.remove('leg');g.querySelectorAll('.zone').forEach(z=>z.remove());g.classList.add('shade');const w=document.createElement('div');w.className='shadew';w.style.cssText=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;w.appendChild(g);ar.appendChild(w);
+ if(c==='rogue'){const sv=ps.querySelector('svg');[-1,1,-2].forEach((k,i)=>{const g=sv.cloneNode(true);g.removeAttribute('data-fk');g.classList.remove('leg');g.querySelectorAll('.zone').forEach(z=>z.remove());g.classList.add('shade');const w=document.createElement('div');w.className='shadew';w.style.cssText=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;w.appendChild(g);ar.appendChild(w);
   w.animate([{opacity:0,transform:'translateX(0)'},{opacity:.75,transform:`translateX(${k*18}%)`,offset:.35},{opacity:0,transform:`translateX(${k*34}%)`}],{duration:1100+i*120,delay:i*90,easing:'ease-out'}).finished.then(()=>w.remove())})}}
 function shock(side,col){if(!$('#arena')||!side||!side.isConnected)return;const ar=$('#arena'),b=box(side,ar),r=document.createElement('div');r.className='ring';r.style.borderColor=col;ar.appendChild(r);
  const cx=b.x+b.w/2,cy=b.y+b.h*.96;r.animate([{transform:`translate(${cx-10}px,${cy-4}px)`,width:'20px',height:'8px',opacity:1},{transform:`translate(${cx-80}px,${cy-14}px)`,width:'160px',height:'28px',opacity:0}],{duration:600,easing:'ease-out'}).finished.then(()=>r.remove())}
 function shake(px){if(RM||opt('noshake'))return;const c=$('#cam');if(!c)return;c.animate([{transform:'translate(0,0)'},{transform:`translate(${px}px,${-px/2}px)`},{transform:`translate(${-px}px,${px/2}px)`},{transform:`translate(${px/2}px,0)`},{transform:'translate(0,0)'}],{duration:320,composite:'add'})}
 function stars(side){const b=box(side),d=document.createElement('div');d.className='fx stun';d.textContent='✶ ✶ ✶';d.style.top=(b.y+6)+'px';side.appendChild(d);
  d.animate([{opacity:0,transform:'translate(-50%,0) rotate(0)'},{opacity:1,offset:.2},{opacity:1,transform:'translate(-50%,-6px) rotate(10deg)',offset:.8},{opacity:0}],{duration:1100}).finished.then(()=>d.remove())}
-function ghostTrail(side,col){const b=box(side),g=b.v.cloneNode(true);g.classList.remove('leg');g.querySelectorAll('.zone').forEach(z=>z.remove());
+function ghostTrail(side,col){const b=box(side),g=b.v.cloneNode(true);g.removeAttribute('data-fk');g.classList.remove('leg');g.querySelectorAll('.zone').forEach(z=>z.remove());
  Object.assign(g.style,{position:'absolute',left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',margin:0,opacity:.5,filter:`drop-shadow(0 0 6px ${col}) brightness(.5)`,pointerEvents:'none'});side.appendChild(g);
  g.animate([{opacity:.55},{opacity:0}],{duration:450}).finished.then(()=>g.remove())}
 const KF={
@@ -1933,7 +1951,7 @@ async function ultFx(v,ps){const c=CL[v.c],ar=$('#arena');if(!ar)return;sfx('ult
  burst(ps,'chest',c.uc,22,1);shock(ps,c.uc);auraFx(ps,v.c);
  if(v.d){pop(ps,'chest','+'+v.d,'heal');setBar(ps,v.hp,v.max)}
  await sleep(RM?200:850)}
-async function play(evs,after){busy=true;document.querySelectorAll('.acts button,.zb button,#flee,#ult').forEach(b=>b.disabled=true);
+async function play(evs,after){busy=true;PLAYN++;document.querySelectorAll('.acts button,.zb button,#flee,#ult').forEach(b=>b.disabled=true);
  const ps=$('#me'),es=$('#foe');
  for(const v of evs){
   if(v.kind==='ult'){await ultFx(v,ps);continue}
@@ -1942,7 +1960,7 @@ async function play(evs,after){busy=true;document.querySelectorAll('.acts button
   if(v.kind==='fx'){const s2=v.side==='p'?ps:es;pop(s2,'chest',v.txt,v.cls);burst(s2,'chest',v.cls==='heal'?'#9be8b6':'#c48bff',7);setBar(ps,v.php,maxHp());setBar(es,v.ehp,F.e.hp);await sleep(RM?150:420);continue}
   await attack(v,v.p?ps:es,v.p?es:ps);await sleep(RM?120:220)}
  if(F.hp<=0){victory(ps);await die(es);await sleep(RM?50:350)}else if(S.hp<=0){victory(es);await die(ps);await sleep(RM?50:350)}
- busy=false;after()}
+ busy=false;PLAYN--;after()}
 
 /* ================= СОБЫТИЯ ================= */
 function wear(k){const i=I[k];
