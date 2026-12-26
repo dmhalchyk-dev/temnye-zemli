@@ -69,5 +69,5 @@ window.BOT=async function(cls,maxF){window.__bs={st:'start'};
   if(F)await finish();
   const [l,m,k]=target();const w=await fightAt(l,m,k);if(w===null){R.log.push(`не смог начать бой ${m}@${l} scr=${scr} F=${!!F} hp=${S.hp}/${maxHp()} msg=${String(msg).slice(0,80)}`);tf++}
  }
- R.lv[S.lv]=R.lv[S.lv]||{};R.lv[S.lv].cuEnd=S.cu;R.final={lv:S.lv,cu:S.cu,dia:S.dia,lsh:S.lsh||0,gl:S.gl||0,eq:Object.values(S.eq).map(k=>k&&I[k].n),stats:pst(),fights:tf,days:R.days,ms:window.__realNow()-t0,q:S.q,hq:S.hq.s};R.shards.push([R.days,S.lsh||0,S.lv]);
+ R.lv[S.lv]=R.lv[S.lv]||{};R.lv[S.lv].cuEnd=S.cu;R.final={lv:S.lv,cu:S.cu,dia:S.dia,lsh:S.lsh||0,gems:S.gem||{},gl:S.gl||0,eq:Object.values(S.eq).map(k=>k&&I[k].n),stats:pst(),fights:tf,days:R.days,ms:window.__realNow()-t0,q:S.q,hq:S.hq.s};R.shards.push([R.days,S.lsh||0,S.lv]);
  return R}

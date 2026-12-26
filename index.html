@@ -269,6 +269,7 @@ html:not(.lively) .rig .glw{animation:none}
 html:not(.lively) .ftr.chg .rig{animation:none;filter:drop-shadow(0 0 8px #ff3b2a)}
 html:not(.lively) .ftr.chg::before{content:"";position:absolute;left:4%;right:4%;top:6%;bottom:0;border-radius:50%;background:radial-gradient(closest-side,#ff3b2a70,#ff3b2a00);animation:chgg .9s ease-in-out infinite;pointer-events:none;z-index:0}
 @keyframes chgg{50%{opacity:.2}}
+.gico{width:44px;display:grid;place-items:center;flex:none}.gsl{flex-basis:100%;display:grid;gap:6px;margin-top:6px}.gsk{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px dashed #8a6538;border-radius:8px;flex-wrap:wrap}.gsk.on{border-style:solid;background:#e8b04a12}.gsk>span{flex:1;font-size:13px;line-height:1.3}.gsk>button{min-height:38px;font-size:13px;padding:4px 10px}.gpk{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}.gpk button{display:flex;flex-direction:column;align-items:center;min-height:46px;min-width:52px;padding:4px 6px;gap:1px}.gpk small{font-size:11px;line-height:1.1}svg.gem{flex:none;display:block}.slot{position:relative}.gdots{position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;gap:3px;pointer-events:none}.gdots b{width:8px;height:8px;transform:rotate(45deg);border:1px solid #e8c070;background:#1a110a;box-shadow:0 0 0 1px #1a110a}.jsec{padding:4px 0 8px}.jsec+.jsec{border-top:1px solid #6b4f2e66;margin-top:6px;padding-top:10px}
 /* крылья, шарф, хвост призрака, святые искры: без «Живых поз» играют короткими порывами (класс .mv), в остальное время стоят на паузе и не перерисовывают фигуру */
 html:not(.lively) svg.rig :is(.gtl,.hmt>g,.scf,.wng){animation-play-state:paused}html:not(.lively) svg.rig.mv :is(.gtl,.hmt>g,.scf,.wng){animation-play-state:running}
 html:not(.lively) svg.rig .zone.thr{animation:none}
@@ -792,7 +793,19 @@ const UPC=[100,95,90,80,70,60,50,40,30,25];
 const upL=k=>(S&&S.up&&S.up[k])||0;
 function upI(k){const i=I[k],u=upL(k);if(!u||!i||i.s==='t')return i;const t=i.t||(i.L?6:1),o={...i,u};if(i.s==='w'){const b=R0(u*(1+t*.35));o.mn=i.mn+b;o.mx=i.mx+b}else if(i.s==='a'){o.vit=(i.vit||0)+Math.ceil(u/2)}else{o.ar=(i.ar||0)+R0(u*(1+t*.25));if(i.s==='o'&&i.bl)o.bl=i.bl+u}return o}
 function upCost(k){const i=I[k],u=upL(k),base=i.dia?i.dia*15000:Math.max(400,i.cu||400);return R0(base*.12*(u+1)+200*(u+1))}
-const eqItems=eq=>{const si=setInfo(eq);return Object.values(eq).filter(Boolean).map(upI).concat(si&&si.n>=3?[{...si.bon,fx:undefined}]:[]).concat(tals().map(talI)).concat(S&&S.perm&&Object.keys(S.perm).length?[S.perm]:[])};
+// самоцветы (v0.18): гнёзда в оружии, шлеме и доспехе; камень даёт очки характеристики, пока вещь надета
+const GEM={r:{n:'рубин',N:'Рубин',st:'str',c:'#e0413a',c2:'#6a1008'},e:{n:'изумруд',N:'Изумруд',st:'agi',c:'#3fcf74',c2:'#0b4a22'},s:{n:'сапфир',N:'Сапфир',st:'vit',c:'#4a8aff',c2:'#102a66'},t:{n:'топаз',N:'Топаз',st:'acc',c:'#f2b632',c2:'#6a3e06'}};
+const GJC={1:2000,2:15000},GOC=500;
+const gemName=g=>{const G=GEM[g[0]],t=+g[1];return t===1?`Осколок ${G.n}а`:t===3?`Совершенный ${G.n}`:G.N};
+const gemSt=g=>({[GEM[g[0]].st]:+g[1]});
+const GSK={str:'к силе',agi:'к ловкости',vit:'к выносливости',acc:'к точности'},gemTxt=g=>`+${g[1]} ${GSK[GEM[g[0]].st]}`;
+const sockN=k=>{const i=I[k];if(!i||!['w','h','b'].includes(i.s))return 0;return i.L||(i.t||0)>=5?2:(i.t||0)>=2?1:0};
+const socks=k=>(S&&S.sock&&S.sock[k])||[];
+function gemIcon(g,z){const G=GEM[g[0]],t=+g[1],k=t===1?.78:1;z=z||22;
+ return `<svg class="gem" viewBox="0 0 20 20" width="${z}" height="${z}" aria-hidden="true"><g transform="translate(10 10) scale(${k}) translate(-10 -10)"><path d="M5 3 H15 L19 8 L10 18.5 L1 8Z" fill="${G.c}" stroke="#2b1d14" stroke-width="1.2" stroke-linejoin="round"/><path d="M1 8 H19 M5 3 L8 8 L10 18.5 M15 3 L12 8 L10 18.5 M8 8 L10 3 L12 8" stroke="${G.c2}" stroke-width=".7" fill="none" opacity=".8"/><path d="M5.4 3.6 H14.6 L12 7.6 H8Z" fill="#fff" opacity=".45"/><path d="M2.6 8.6 L8 8.6 L9.4 15" stroke="#fff" stroke-width=".8" opacity=".35" fill="none"/></g>${t===3?'<path d="M16.5 1 L17.2 2.8 L19 3.5 L17.2 4.2 L16.5 6 L15.8 4.2 L14 3.5 L15.8 2.8Z" fill="#fff6c8" stroke="#8a6538" stroke-width=".4"/>':''}</svg>`}
+function gemDrop(t){S.gem=S.gem||{};const g=pick(Object.keys(GEM))+t;S.gem[g]=(S.gem[g]||0)+1;S.st.gems=(S.st.gems||0)+1;return `<span style="display:inline-flex;align-items:center;gap:6px">${gemIcon(g,20)} Самоцвет: <b>${gemName(g)}</b> <span class="mut">${gemTxt(g)}</span></span>`}
+function unsock(k){const sk=S.sock&&S.sock[k];if(!sk)return 0;let n=0;S.gem=S.gem||{};sk.forEach(g=>{if(g){S.gem[g]=(S.gem[g]||0)+1;n++}});delete S.sock[k];return n}
+const eqItems=eq=>{const si=setInfo(eq);return Object.values(eq).filter(Boolean).map(upI).concat(S&&S.sock?Object.values(eq).filter(Boolean).flatMap(k=>(S.sock[k]||[]).slice(0,sockN(k)).filter(Boolean).map(gemSt)):[]).concat(si&&si.n>=3?[{...si.bon,fx:undefined}]:[]).concat(tals().map(talI)).concat(S&&S.perm&&Object.keys(S.perm).length?[S.perm]:[])};
 const W8={w:2,o:1,h:1,b:1};
 function score(eq){const sc={berserk:0,rogue:0,guard:0,apost:0};Object.entries(W8).forEach(([s,k])=>{const i=eq[s]&&I[eq[s]];if(i&&i.c)sc[i.c]+=k});return sc}
 function clsOf(eq){const sc=score(eq),mx=Math.max(...Object.values(sc));if(!mx)return 'none';const top=Object.keys(sc).filter(k=>sc[k]===mx),w=I[eq.w];return w&&top.includes(w.c)?w.c:top[0]}
@@ -1198,6 +1211,7 @@ function mkBot(lv,cls0){const cls=cls0||pick(['berserk','rogue','guard','apost']
  const H={lv,str:5,agi:5,acc:5,vit:5,eq,tal:[],perm:{},up:{}},fav={berserk:['str','vit'],rogue:['agi','acc'],guard:['vit','acc'],apost:['vit','str']}[cls];
  for(let i=0;i<3*(lv-1);i++)H[Math.random()<.7?pick(fav):pick(['str','agi','acc','vit'])]++;
  {const sc=Math.max(0,Math.floor((lv-4)*.6));['str','agi','acc','vit'].forEach(k=>H[k]+=2*sc)}
+ {const gt=lv>=13?2:lv>=7?1:0,gk={berserk:'r',rogue:'e',guard:'s',apost:'s'}[cls];if(gt){H.sock={};['w','h','b'].forEach(sl=>{const k=eq[sl];if(k)H.sock[k]=Array.from({length:sockN(k)},()=>gk+gt)})}}
  const s0=S;S=H;let p,fx,lk;try{p=pst(eq);fx=fxSum(eq);lk=heroLook(eq)}finally{S=s0}
  lk.skin=pick(['#efc4a0','#d9a27a','#c48a62','#f2d0b4']);lk.skinD=shade(lk.skin,-.22);lk.hair=pick(['#6a3c20','#1f1a17','#c9a46a','#8a3b1c','#e4e0d8']);lk.beard=Math.random()<.5;lk.eye=pick(['#3a5a7a','#3a6a3a','#4a3a2a']);
  return {bot:1,n:pick(BOTN),lv,cls,r:CL[cls].r,hp:p.hp,mn:p.mn,mx:p.mx,ar:p.ar,uv:p.uv,acc:p.acc,kr:p.kr,akr:p.akr,bl:p.bl,cm:p.cm,cp:p.cp,uvc:p.uvc,pen:p.pen,lk,fx:Object.keys(fx).length?fx:null,rt:Math.max(0,S.ar.r+R(-90,90)),xp:R0(lv*lv*5+10),cu:[R0(lv*lv*13.5),R0(lv*lv*25.2)],dc:0}}
@@ -1284,7 +1298,7 @@ function dunCard(l){const run=S.dun&&S.dun.loc===l.id;
  return `<div class="card dun"><div class="row"><div class="sp"><h3 style="font-size:20px">Подземелье</h3><div class="mut">5 этажей, враги сильнее обычных, здоровье не восстанавливается. На последнем этаже ждёт хозяин глубин, за ним сундук с добычей.</div></div></div>
  <div class="chipz">${[1,2,3,4,5].map(f=>{const [,e]=dgEnemy(l,f);return `<span style="${run&&S.dun.f===f?'border-color:var(--acc);color:var(--acc)':''}">${f}. ${e.n.split(',')[0]}, ${e.lv} ур.</span>`}).join('')}</div>
  <button class="pri" data-dun="${l.id}" style="width:100%;margin-top:10px">${run?`Продолжить: этаж ${S.dun.f}`:'Спуститься в подземелье'}</button></div>`}
-function dunChest(l,rw){const cu=l.lv*l.lv*360+R(450,1350);S.cu+=cu;rw.push(`<b>Сундук:</b> ${money(cu,1)}`);if(l.lv>=11){S.lsh=(S.lsh||0)+1;rw.push('<b style="color:#d9c2ff">Осколок легенды</b>')}giveLoot(lootPick(l.lv+2),rw);if(Math.random()<.5){S.pot+=3;rw.push('Зелья лечения ×3')}if(Math.random()<.12){S.dia++;rw.push(`Алмаз ${coin('d',1,1)}`)}S.st.dc++}
+function dunChest(l,rw){const cu=l.lv*l.lv*360+R(450,1350);S.cu+=cu;rw.push(`<b>Сундук:</b> ${money(cu,1)}`);rw.push(gemDrop(l.lv>=7?2:1));if(l.lv>=11){S.lsh=(S.lsh||0)+1;rw.push('<b style="color:#d9c2ff">Осколок легенды</b>')}giveLoot(lootPick(l.lv+2),rw);if(Math.random()<.5){S.pot+=3;rw.push('Зелья лечения ×3')}if(Math.random()<.12){S.dia++;rw.push(`Алмаз ${coin('d',1,1)}`)}S.st.dc++}
 /* ---------- колесо фортуны ---------- */
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 // ежедневные поручения и еженедельный босс
@@ -1401,6 +1415,7 @@ function itemCard(){const k=infoK,b=I[k];if(!b)return '';const i=upI(k),on=S.eq[
  const fx=(b.fx||[]).map(([f,p])=>`<div class="ifx"><b>✦ ${FXD[f].n}</b><span>${FXD[f].d(p)}</span></div>`).join('');
  let set='';if(setTag(k)){const L=!!b.L,c=b.c,ps=(L?SETPL:SETP)[c],has=ps.filter(sl=>{const e=S.eq[sl]&&I[S.eq[sl]];return e&&e.c===c&&(L?e.L:(!e.L&&e.t===b.t))}).length,T=L?cl(Math.ceil(S.lv/2)+1,5,9):b.t;
   set=`<div class="isec"><div class="row"><b class="sp" style="color:${CL[c].col}">◆ ${setName(c,L,b.t)}</b><span class="mut">надето ${has} из ${ps.length}</span></div><div class="mut" style="margin-top:4px">Вещи: ${ps.map(x=>SLOT[x].toLowerCase()).join(', ')}</div><div style="margin-top:4px;${has>=3?'':'opacity:.6'}">3 вещи: ${bonTxt(SB[c].h(T))}</div><div style="${has>=ps.length?'':'opacity:.6'}">Полный: ${bonTxt(SB[c].f(T))}</div></div>`}
+ const sn=sockN(k),gsec=sn?`<div class="isec"><b>Гнёзда для самоцветов: ${sn}</b>${Array.from({length:sn},(_,j)=>{const g=socks(k)[j];return `<div class="row" style="gap:8px;margin-top:4px">${g?`${gemIcon(g,20)}<span>${gemName(g)}, <b>${gemTxt(g)}</b></span>`:'<span class="mut">◇ пустое гнездо</span>'}</div>`}).join('')}<div class="mut" style="margin-top:4px;font-size:13px">Камни вставляет ювелир: Магазин → Ювелир.</div></div>`:'';
  const cmp=on?'':cmpEq(k),cst=own&&u<10&&b.s!=='t'&&k!=='rag'&&k!=='nw0'?upCost(k):0,canBuy=!own&&!b.q&&(b.cu||b.dia);
  const btn=[];
  if(own&&!on)btn.push(`<button class="pri" data-eq="${k}" ${lo?'disabled':''}>Надеть</button>`);
@@ -1415,9 +1430,18 @@ function itemCard(){const k=infoK,b=I[k];if(!b)return '';const i=upI(k),on=S.eq[
  <div style="color:${lo?'#ff8f84':'var(--mut)'};font-size:14px">${b.lv?`Требуется ${b.lv} уровень`:'Без требований'}${on?' · <b style="color:var(--acc)">надето</b>':own?' · в сумке':''}</div></div></div>
  <div class="ist">${st.map(([n,v])=>`<div><span>${n}</span><b>${v}</b></div>`).join('')||'<div><span>Без характеристик</span><b>—</b></div>'}</div>
  ${u?`<div class="mut" style="margin-top:4px">Заточка +${u}: прибавка уже учтена в цифрах.</div>`:''}
- ${fx?`<div class="isec">${fx}</div>`:''}${set}${cmp?`<div class="isec">${cmp}</div>`:''}
+ ${fx?`<div class="isec">${fx}</div>`:''}${gsec}${set}${cmp?`<div class="isec">${cmp}</div>`:''}
  <div class="ibtn">${btn.join('')}<button data-infox="1">Закрыть</button></div></div></div>`}
 const lshCost=k=>I[k].s==='w'?12:8;
+function jeweler(){const G=S.gem||{},ids=Object.keys(GEM).flatMap(t=>[1,2,3].map(n=>t+n)),have=ids.filter(g=>G[g]>0);
+ const pouch=have.length?have.map(g=>`<div class="it"><div class="gico">${gemIcon(g,34)}</div><div class="sp"><b>${gemName(g)}</b> ×${G[g]}<span class="st2">${gemTxt(g)}</span></div>${+g[1]<3?`<button data-gmj="${g}" ${G[g]>=3&&S.cu>=GJC[g[1]]?'':'disabled'}>3 → 1 · ${money(GJC[g[1]],1)}</button>`:''}</div>`).join(''):'<p class="mut" style="margin:6px 0 0">Мешочек пуст. Самоцветы падают с каждого босса, из сундука в конце подземелья, у ужаса недели и изредка с обычных врагов.</p>';
+ const items=['w','h','b'].map(s=>S.eq[s]).filter(Boolean).map(k=>{const n=sockN(k),i=I[k],ui=upI(k);
+  if(!n)return `<div class="it">${itemIcon(ui)}<div class="sp">${iname(ui)}<span class="st2">Без гнёзд. Одно гнездо у вещей 2 ранга и выше, два — у 5 ранга и у легенд.</span></div></div>`;
+  const sk=socks(k);return `<div class="it" style="flex-wrap:wrap">${itemIcon(ui)}<div class="sp">${iname(ui)}<span class="st2">${SLOT[i.s]} · гнёзд: ${n}</span></div><div class="gsl">${Array.from({length:n},(_,j)=>{const g=sk[j];
+   return g?`<div class="gsk on">${gemIcon(g,28)}<span>${gemName(g)}<br><b>${gemTxt(g)}</b></span><button data-gmo="${k}|${j}" ${S.cu>=GOC*g[1]?'':'disabled'}>Вынуть · ${money(GOC*g[1],1)}</button></div>`
+   :`<div class="gsk"><span class="mut">Пустое гнездо</span><div class="gpk">${have.length?have.map(h=>`<button data-gmi="${k}|${j}|${h}" aria-label="Вставить: ${gemName(h)}">${gemIcon(h,22)}<small>${gemTxt(h)}</small></button>`).join(''):'<span class="mut" style="font-size:13px">нет камней в мешочке</span>'}</div></div>`}).join('')}</div></div>`}).join('');
+ return `<div class="jsec"><h3 style="font-size:19px">Ювелир</h3><p class="mut" style="margin:6px 0 0">Вставь самоцвет в гнездо надетой вещи: пока вещь на тебе, камень даёт очки характеристики. Рубин — сила, изумруд — ловкость, сапфир — выносливость, топаз — точность. Если снять или продать вещь, камни не пропадут: в снятой вещи они ждут, а при продаже возвращаются в мешочек. Три одинаковых камня соединяются в один камень следующей ступени.</p></div>
+ <div class="jsec"><h3 style="font-size:18px">Мешочек</h3>${pouch}</div><div class="jsec"><h3 style="font-size:18px">Надетые вещи</h3>${items||'<p class="mut" style="margin:6px 0 0">Надень оружие, шлем или доспех.</p>'}</div>`}
 function legForge(){const ks=Object.entries(I).filter(([k,i])=>i.L&&['w','o','h','b','f'].includes(i.s)).map(([k])=>k).sort((a,b)=>(I[a].c||'').localeCompare(I[b].c||'')||'wohbf'.indexOf(I[a].s)-'wohbf'.indexOf(I[b].s));
  return `<div class="card"><div class="row"><div class="sp"><h3 style="font-size:20px;color:#d9c2ff">Кузня легенд</h3><div class="mut">Осколков легенды: <b style="color:#d9c2ff">${S.lsh||0}</b></div></div></div>
  <p class="mut" style="margin:8px 0 0">Легендарную вещь можно купить за алмазы или выковать из осколков. Осколки дают: ужас недели (3), боссы Пустошей и Шпиля, сундуки подземелий с 11 уровня, сезоны арены и ранги славы.</p></div>
@@ -1504,11 +1528,12 @@ function scrolls(){
  SCR.map(([k,n,c])=>`<div class="it"><div class="ico" style="--rc:${c}"><svg viewBox="-30 -30 60 60"><rect x="-16" y="-20" width="32" height="40" rx="3" fill="#e8dcc0"/><rect x="-20" y="-24" width="40" height="8" rx="4" fill="#c9b48a"/><rect x="-20" y="16" width="40" height="8" rx="4" fill="#c9b48a"/><path d="M-9 -8 H9 M-9 -1 H9 M-9 6 H4" stroke="#8a7a5a" stroke-width="2"/><circle cx="10" cy="10" r="6" fill="${c}"/></svg></div><div class="sp"><b style="color:${c}">${n}</b><span class="st2">${SN[k]} +2 навсегда · сейчас ${S[k]}</span>${S.lv>=5?`<span class="st2">${scrLeft(k)?`можно купить: ${scrLeft(k)}`:'на этом уровне уже куплен'}${(S.scr&&S.scr[k])?` · прочитано ${S.scr[k]}`:''}</span>`:''}</div><button data-scroll="${k}" ${scrLeft(k)&&S.cu>=scrPrice(k)?'':'disabled'}>${money(scrPrice(k),1)}</button></div>`).join('')}
 function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(scl==='all'||!i.c||i.c===scl)&&!i.q&&(i.cu||i.dia)).sort((a,b)=>(a[1].dia?1e9+a[1].dia:a[1].cu)-(b[1].dia?1e9+b[1].dia:b[1].cu));
  const eq={...S.eq};if(tryOn&&I[tryOn]){const ti=I[tryOn];eq[ti.s]=tryOn;if(ti.s==='w'&&ti.c==='berserk')eq.o=null}const nc=clsOf(eq);
- const cats=[['w','Оружие'],['o','Левая рука'],['h','Шлемы'],['b','Доспехи'],['f','Сапоги'],['a','Амулеты'],['p','Зелья и свитки'],['up','Заточка'],['lg','Кузня легенд']];
+ const cats=[['w','Оружие'],['o','Левая рука'],['h','Шлемы'],['b','Доспехи'],['f','Сапоги'],['a','Амулеты'],['p','Зелья и свитки'],['up','Заточка'],['gm','Ювелир'],['lg','Кузня легенд']];
  const pv=`<div class="card prev"><div class="ped">${fig(heroLook(eq))}</div><div>${tryOn?`<div class="mut">Примерка</div><h3 style="font-size:19px">${iname(I[tryOn])}</h3><div class="diff">${diffRows(pst(),pst(eq))||'<span class="mut">Характеристики не меняются</span>'}</div><p class="mut" style="margin:6px 0 0">С этой вещью ты: ${cname(nc)}${nc!==c?', класс сменится':''}</p>`
   :`<h3 style="font-size:19px">Лавка у ворот</h3><p class="mut" style="margin:6px 0 0">Нажми на вещь, чтобы примерить её на героя и увидеть, как изменятся характеристики. Купленная вещь сразу надевается.</p><p style="margin:8px 0 0;font-size:14px">Сейчас ты: ${cname(c)}</p>`}</div></div>`;
  let body;
  if(cat==='up')body=forge();
+ else if(cat==='gm')body=jeweler();
  else if(cat==='lg')body=legForge();
  else if(cat==='p')body=scrolls()+`<div class="it"><div class="ico" style="--rc:#3fae7a"><svg viewBox="-30 -30 60 60"><path d="M-6 -18 h12 v8 q12 6 12 18 a18 18 0 0 1 -36 0 q0 -12 12 -18z" fill="#c2303a" stroke="#e8e0d0" stroke-width="2"/><rect x="-7" y="-23" width="14" height="6" rx="2" fill="#8a6238"/></svg></div><div class="sp"><b>Зелье лечения</b><span class="st2">+${potH()} здоровья · у тебя ${S.pot}</span></div><button data-buy="pot" ${S.cu<60?'disabled':''}>${money(60,1)}</button></div>
   <div class="it"><div class="ico" style="--rc:#b98cff"><svg viewBox="-30 -30 60 60"><path d="M-6 -18 h12 v8 q12 6 12 18 a18 18 0 0 1 -36 0 q0 -12 12 -18z" fill="#f09a2a" stroke="#ffe7a0" stroke-width="2"/><rect x="-7" y="-23" width="14" height="6" rx="2" fill="#8a6238"/><circle cy="6" r="18" fill="#ffb84a" opacity=".3" class="glw"/></svg></div><div class="sp"><b style="color:var(--leg)">Эликсир феникса</b><span class="st2">полное здоровье · у тебя ${S.big}</span></div><button data-buy="big" ${S.dia<1?'disabled':''}>${coin('d',1,1)}</button></div>
@@ -1520,8 +1545,9 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
  return pv+`<div class="tabs">${cats.map(([k,n])=>`<button data-cat="${k}" class="${cat===k?'on':''}">${n}</button>`).join('')}</div>${cf}<div class="card" style="margin-top:8px;padding-top:6px;padding-bottom:6px">${body}</div>`}
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].c==='berserk';
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
- return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.17.7 · тест',SWV='tz-v73';
+ const gd=i&&sockN(k)?`<i class="gdots">${Array.from({length:sockN(k)},(_,j)=>{const g=socks(k)[j];return `<b style="${g?`background:${GEM[g[0]].c}`:''}"></b>`}).join('')}</i>`:'';
+ return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i)+gd:`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
+const VER='0.18.0 · тест',SWV='tz-v74';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1552,12 +1578,12 @@ const STRK=[{pot:1},{cu:90},{pot:2},{cu:225},{big:1},{cu:360},{dia:1}];
 function streakTick(){const td=today();S.strk=S.strk||{d:'',n:0,ok:1};if(S.strk.d===td)return;const y=new Date();y.setDate(y.getDate()-1);const yd=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;S.strk.n=S.strk.d===yd?S.strk.n+1:1;S.strk.d=td;S.strk.ok=0;save()}
 const strkRw=()=>{const r=STRK[(S.strk.n-1)%7],o={...r};if(o.cu)o.cu=o.cu*S.lv*S.lv;return o};
 function remind(){const a=[],d=dly();if(d.l.every(t=>t.ok)&&!d.bn)a.push(['Сундук дня ждёт тебя','quests']);if(S.lv>=5&&S.wk!==wkey())a.push([`Ужас недели не повержен: ${wbNow()[1]}`,'quests']);
- const dl=((8-new Date().getDay())%7)||7;if(dl<=1&&S.ar)a.push(['Сезон арены заканчивается сегодня','arena']);const ach=ACH.filter(x=>!S.ach[x.id]&&x.v()>=x.g).length;if(ach)a.push([`Награды за достижения: ${ach}`,'hero']);const q=qReadyN();if(q)a.push([`Готово к сдаче заданий: ${q}`,'quests']);if(S.pts)a.push([`Свободные очки характеристик: ${S.pts}`,'hero']);if(S.lv>=3&&(!S.svT||Date.now()-S.svT>7*864e5))a.push(['Сохрани код героя: без него прогресс пропадёт вместе с данными браузера','hero']);
+ const dl=((8-new Date().getDay())%7)||7;if(dl<=1&&S.ar)a.push(['Сезон арены заканчивается сегодня','arena']);const ach=ACH.filter(x=>!S.ach[x.id]&&x.v()>=x.g).length;if(ach)a.push([`Награды за достижения: ${ach}`,'hero']);const q=qReadyN();if(q)a.push([`Готово к сдаче заданий: ${q}`,'quests']);if(S.pts)a.push([`Свободные очки характеристик: ${S.pts}`,'hero']);{const gh=Object.values(S.gem||{}).some(v=>v>0),emp=['w','h','b'].some(sl=>{const k=S.eq[sl];if(!k)return false;const n=sockN(k),sk=socks(k);for(let j=0;j<n;j++)if(!sk[j])return true;return false});if(gh&&emp)a.push(['Есть самоцветы и пустые гнёзда: загляни к ювелиру','shop','gm'])}if(S.lv>=3&&(!S.svT||Date.now()-S.svT>7*864e5))a.push(['Сохрани код героя: без него прогресс пропадёт вместе с данными браузера','hero']);
  try{if(navigator.setAppBadge){const n=a.length+(S.strk&&!S.strk.ok?1:0);n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}return a}
 function streakCard(){streakTick();const k=S.strk,rem=remind(),day=(k.n-1)%7;
  return `<div class="card strk"><div class="row"><div class="sp"><b>Серия входов: ${k.n} ${k.n%10===1&&k.n%100!==11?'день':k.n%10>=2&&k.n%10<=4&&(k.n%100<10||k.n%100>=20)?'дня':'дней'} подряд</b><div class="mut">Заходи каждый день: награда растёт, на седьмой день алмаз.</div></div>${k.ok?'<span class="qst ok">Получено</span>':`<button class="pri" id="strk">Забрать: ${rewTxt(strkRw())}</button>`}</div>
  <div class="sdays">${STRK.map((r,i)=>`<i class="${i<day||(i===day&&k.ok)?'got':i===day?'now':''}">${i+1}</i>`).join('')}</div>
- ${rem.length?`<div class="rem">${rem.map(([t,g])=>`<button data-go="${g}">${t} →</button>`).join('')}</div>`:''}</div>`}
+ ${rem.length?`<div class="rem">${rem.map(([t,g,c])=>`<button data-go="${g}"${c?` data-gocat="${c}"`:''}>${t} →</button>`).join('')}</div>`:''}</div>`}
 function newbieCard(){if(S.tut>=3&&S.lv>3||S.tutX)return '';
  return `<div class="card newb"><h3 style="font-size:20px">Первые шаги</h3><ol>
  <li>Открой «Карту» и отправляйся в Тёмный лес. Начни с врагов своего уровня.</li>
@@ -1574,7 +1600,7 @@ function setCard(){const si=setInfo(S.eq),bt=o=>{const a=[];['str','agi','acc','
  <p style="margin:8px 0 0;${si.n>=3?'':'opacity:.55'}"><b>3 вещи:</b> ${bt(si.half)}</p><p style="margin:4px 0 0;${si.n>=si.need?'':'opacity:.55'}"><b>Полный комплект:</b> ${bt(si.full)}</p>
  ${si.n<si.need?`<p class="mut" style="margin:6px 0 0">Комплект определяется оружием. Нужны вещи ${CL[si.c].n === 'Тень'?'Тени':CL[si.c].n==='Страж'?'Стража':'Берсерка'} того же ранга${si.L?': легендарные':''}.</p>`:''}</div>`}
 function statCard(){const st=S.st||{},ar=S.ar||{},row=(n,v)=>`<div><span>${n}</span><b>${(v||0).toLocaleString('ru-RU')}</b></div>`;
- return `<div class="card"><h3 style="font-size:20px">Статистика</h3><div class="dl">${row('Мобов убито',(st.k||0)-(st.bs||0))}${row('Боссов убито',st.bs)}${row('Героев побеждено на арене',ar.w)}${row('Поражений на арене',ar.l)}${row('Смертей в бою',st.dth)}${row('Подземелий пройдено',st.dc)}${row('Ужасов недели повержено',st.wb)}${row('Критических ударов',st.cr)}${row('Заблокировано ударов',st.bl)}${row('Уворотов',st.dg)}</div>${st.dth==null&&(st.k||0)>0?'<p class="mut" style="margin:8px 0 0">Смерти считаются с версии 0.14.2.</p>':''}</div>`}
+ return `<div class="card"><h3 style="font-size:20px">Статистика</h3><div class="dl">${row('Мобов убито',(st.k||0)-(st.bs||0))}${row('Боссов убито',st.bs)}${row('Героев побеждено на арене',ar.w)}${row('Поражений на арене',ar.l)}${row('Смертей в бою',st.dth)}${row('Подземелий пройдено',st.dc)}${row('Ужасов недели повержено',st.wb)}${row('Критических ударов',st.cr)}${row('Заблокировано ударов',st.bl)}${row('Уворотов',st.dg)}${row('Самоцветов найдено',st.gems)}</div>${st.dth==null&&(st.k||0)>0?'<p class="mut" style="margin:8px 0 0">Смерти считаются с версии 0.14.2.</p>':''}</div>`}
 function hero(){const p=pst(),c=cc(),st=[['str','Сила','+1 к урону за 2 очка'],['agi','Ловкость','+2 уворота, +1 крит'],['acc','Точность','+2 точности'],['vit','Выносливость','+10 здоровья']],fx=fxList(fxSum(S.eq));
  return `<div class="card"><div class="doll"><div class="slots">${slotTile('h')}${slotTile('b')}${slotTile('f')}</div><div class="ped" style="height:230px">${fig(heroLook(S.eq))}</div><div class="slots">${slotTile('w')}${slotTile('o')}${slotTile('a')}</div></div>
  <p class="mut" style="text-align:center;margin:8px 0 0">Нажми на вещь, чтобы посмотреть характеристики, снять или заточить</p>
@@ -1727,8 +1753,9 @@ function win(){const e=F.e,g=R(e.cu[0],e.cu[1]);let petMsg='';if(PET[S.pet]&&!e.
  NPCS.forEach(n=>{if(!n.q)return;const q=n.q[S.nq[n.id]||0];if(!q||S.lv<q.lv||!q.e.includes(F.id))return;const c=S.nc[n.id]||0;if(c>=q.k||(q.drop&&Math.random()>q.ch))return;S.nc[n.id]=c+1;rw.push(`${q.drop||n.n}: ${c+1} из ${q.k}`)});
  if(S.bty&&S.bty.e===F.id&&S.bty.c<S.bty.k){S.bty.c++;rw.push(`Заказ капитана: ${S.bty.c} из ${S.bty.k}`)}
  giveLoot(Math.random()<(e.boss?.35:.07)?lootPick(e.lv):null,rw);
+ if(!e.bot){let gt=0;if(e.boss)gt=e.lv>=10&&Math.random()<.3?2:1;else{S.gp=(S.gp||0)+1;if(Math.random()<.04||S.gp>=30)gt=1}if(gt){S.gp=0;rw.push(gemDrop(gt))}}
  if(e.boss&&!e.wk&&e.lv>=13&&Math.random()<.3){S.lsh=(S.lsh||0)+1;rw.push('<b style="color:#d9c2ff">Осколок легенды</b>')}
- if(e.wk&&S.wk!==wkey()){S.wk=wkey();S.st.wb=(S.st.wb||0)+1;const cu=e.lv*e.lv*1350;S.cu+=cu;S.dia+=2;S.big++;S.lsh=(S.lsh||0)+3;rw.push(`<b>Ужас недели повержен!</b> ${money(cu,1)}, алмазы ${coin('d',2,1)}, эликсир феникса, 3 осколка легенды`);giveLoot(lootPick(e.lv+1),rw)}
+ if(e.wk&&S.wk!==wkey()){S.wk=wkey();S.st.wb=(S.st.wb||0)+1;const cu=e.lv*e.lv*1350;S.cu+=cu;S.dia+=2;S.big++;S.lsh=(S.lsh||0)+3;rw.push(`<b>Ужас недели повержен!</b> ${money(cu,1)}, алмазы ${coin('d',2,1)}, эликсир феникса, 3 осколка легенды`);rw.push(gemDrop(2));giveLoot(lootPick(e.lv+1),rw)}
  let t=`${e.n} повержен`,next=0;if(F.dg&&S.dun){const l=LOC.find(x=>x.id===S.dun.loc);if(S.dun.f>=5){dunChest(l,rw);S.dun=null;t='Подземелье пройдено!'}else{S.dun.f++;next=1;t=`Этаж ${F.dg} пройден`;if(Math.random()<.7){S.seen=S.seen||{};S.seen.dge=1;S.dun.ev={k:pick(['trap','chest','trav','altar','spring']),done:0};rw.push('<b>В коридоре что-то есть…</b>')}}}
  if(!next){S.hp=maxHp();rw.push('Здоровье восстановлено')}
  const lv0=S.lv,lv=lvl();if(lv)rw.push(lv);F.end={w:1,lv:S.lv>lv0,t,rw,next}}
@@ -1953,12 +1980,13 @@ async function ultFx(v,ps){const c=CL[v.c],ar=$('#arena');if(!ar)return;sfx('ult
  await sleep(RM?200:850)}
 async function play(evs,after){busy=true;PLAYN++;document.querySelectorAll('.acts button,.zb button,#flee,#ult').forEach(b=>b.disabled=true);
  const ps=$('#me'),es=$('#foe');
- for(const v of evs){
+ for(const v of evs){if(!F)break;
   if(v.kind==='ult'){await ultFx(v,ps);continue}
   if(v.kind==='chg'){sfx('warn');A(es.querySelector('svg'),[{filter:'none'},{filter:'drop-shadow(0 0 14px #ff3b2a) brightness(1.25)'},{filter:'none'}],{duration:900});pop(es,'head','ГОТОВИТ УДАР','dmg');await sleep(RM?150:700);continue}
   if(v.kind==='pot'){pop(ps,'chest','+'+v.d,'heal');burst(ps,'chest','#9be8b6',10);A(ps.querySelector('svg'),[{filter:'none'},{filter:'drop-shadow(0 0 12px #8fe05a) brightness(1.3)'},{filter:'none'}],{duration:650});setBar(ps,v.hp,v.max);await sleep(600);continue}
   if(v.kind==='fx'){const s2=v.side==='p'?ps:es;pop(s2,'chest',v.txt,v.cls);burst(s2,'chest',v.cls==='heal'?'#9be8b6':'#c48bff',7);setBar(ps,v.php,maxHp());setBar(es,v.ehp,F.e.hp);await sleep(RM?150:420);continue}
   await attack(v,v.p?ps:es,v.p?es:ps);await sleep(RM?120:220)}
+ if(!F){busy=false;PLAYN--;return}
  if(F.hp<=0){victory(ps);await die(es);await sleep(RM?50:350)}else if(S.hp<=0){victory(es);await die(ps);await sleep(RM?50:350)}
  busy=false;PLAYN--;after()}
 
@@ -1968,7 +1996,7 @@ function wear(k){const i=I[k];
  S.eq[i.s]=k;let m=`Надето: ${iname(i)}.`;if(i.s==='w'&&i.c==='berserk'&&S.eq.o){S.eq.o=null;m+=' Левая рука освобождена под двуручную секиру.'}
  S.hp=Math.min(S.hp,maxHp());return m}
 document.addEventListener('click',ev=>{
- const t=ev.target.closest('[data-go],[data-loc],[data-boss],[data-buy],[data-up],[data-eq],[data-off],[data-cat],[data-scl],[data-tal],[data-drink],[data-npc],[data-bty],[data-hq],[data-travel],[data-dun],[data-arena],[data-forge],[data-sell],[data-ach],[data-scroll],[data-open],[data-mob],[data-a],[data-b],[data-bagf],[data-qtab],[data-info],[data-infox],[data-dge],[data-lcraft],[data-sc],button,[data-try]');if(!t)return;const d=t.dataset;
+ const t=ev.target.closest('[data-go],[data-loc],[data-boss],[data-buy],[data-up],[data-eq],[data-off],[data-cat],[data-scl],[data-tal],[data-drink],[data-npc],[data-bty],[data-hq],[data-travel],[data-dun],[data-arena],[data-forge],[data-sell],[data-ach],[data-scroll],[data-open],[data-mob],[data-a],[data-b],[data-bagf],[data-qtab],[data-info],[data-infox],[data-dge],[data-lcraft],[data-sc],button,[data-try],[data-gmj],[data-gmi],[data-gmo]');if(!t)return;const d=t.dataset;
  if(t.id==='snd'){snd=!snd;if(!snd)music(null);try{localStorage.setItem(KEY+'_snd',snd?'1':'0')}catch(e){}if(snd)sfx('coin');if(!busy)render();return}
  if(t.id==='start'){const n=($('#nm').value||'').trim()||'Безымянный';
   S={name:n,lv:1,exp:0,cu:150,dia:0,str:5,agi:5,acc:5,vit:5,pts:0,hp:0,eq:startEq(),own:['nw0','rag','berserkw0','roguew0','guardw0','apostw0'],pot:2,big:0,q:0,qc:0,tal:[],nq:{},nc:{},bty:null,st:{k:0,cr:0,bl:0,dg:0,bs:0,ern:0,aw:0,dc:0,upmax:0},hq:{s:0,acc:0,base:0},perm:{},up:{},ar:{r:1000,w:0,l:0,opp:null},dun:null,wh:'',ach:{},tut:0,scr:{},respN:0,opt:{}};S.hp=maxHp();save();render();return}
@@ -1984,7 +2012,7 @@ document.addEventListener('click',ev=>{
   if(t.id==='flee'){if(Math.random()*100<fleeCh()){if(F.dg)S.dun=null;curLoc=F.loc;F=null;scr='loc';msg='Тебе удалось сбежать.';render();return}return turn('flee')}
   if(t.id==='done'){infoK=null;const w=F.end.w,ar=F.end.arena;curLoc=F.loc;F=null;if(window.__upd){save();window.__newv?hardUpd():location.reload();return}scr=ar?'arena':w?'loc':'city';save();render();window.scrollTo(0,0)}return}
  if(d.sc){const el=document.getElementById('sc-'+d.sc);if(el)el.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});return}
- if(d.go){scr=d.go;resetArm=false;bagArm=false;tryOn=null;render();window.scrollTo(0,0);return}
+ if(d.go){scr=d.go;resetArm=false;if(d.gocat)cat=d.gocat;bagArm=false;tryOn=null;render();window.scrollTo(0,0);return}
  if(t.id==='spin'){spin();return}
  if(t.id==='whok'){wheelWin=null;render();return}
  if(t.id==='arref'){S.ar.opp=null;save();render();return}
@@ -2012,7 +2040,10 @@ document.addEventListener('click',ev=>{
  else if(d.bty){if(d.bty==='done'&&S.bty&&S.bty.c>=S.bty.k){msg=`<b>Капитан Эрик:</b> «Чистая работа. Вот твоя плата.»<br>Награда: ${give(S.bty)}`;sfx('lvl')}newBty()}
  else if(d.scroll){const k=d.scroll,pr=scrPrice(k),it=SCR.find(x=>x[0]===k);if(it&&scrLeft(k)>0&&S.cu>=pr){S.cu-=pr;S[k]+=2;S.scrN=(S.scrN||0)+1;S.scr[k]=(S.scr[k]||0)+1;if(k==='vit')S.hp+=20;sfx('lvl');msg=`Прочитан ${it[1].toLowerCase()}: ${SN[k]} +2 навсегда.`}}
  else if(d.forge){const k=d.forge,u=upL(k),c0=upCost(k);if(u<10&&S.cu>=c0){S.cu-=c0;if(Math.random()*100<UPC[u]){S.up[k]=u+1;S.st.upmax=Math.max(S.st.upmax,u+1);msg=`<b style="color:#ffd36a">Заточка удалась!</b> ${iname(upI(k))}`;sfx('lvl')}else{msg=`Заточка не удалась. ${iname(upI(k))} осталась целой, потрачено ${money(c0,1)}.`;sfx('blk')}}}
- else if(d.sell){const k=d.sell;if(canSell(k)){const v=sellP(k);S.cu+=v;S.own=S.own.filter(x=>x!==k);delete S.up[k];msg=`Продано: ${I[k].n} за ${money(v,1)}.`;sfx('coin')}}
+ else if(d.gmj){const g=d.gmj,t=+g[1],c=GJC[t];S.gem=S.gem||{};if(t<3&&(S.gem[g]||0)>=3&&S.cu>=c){S.cu-=c;S.gem[g]-=3;const n=g[0]+(t+1);S.gem[n]=(S.gem[n]||0)+1;msg=`Ювелир соединил три камня: ${gemName(n)}, ${gemTxt(n)}.`;sfx('lvl')}}
+ else if(d.gmi){const [k,j,g]=d.gmi.split('|');S.gem=S.gem||{};S.sock=S.sock||{};const sk=S.sock[k]=S.sock[k]||[];if((S.gem[g]||0)>0&&!sk[j]&&+j<sockN(k)&&Object.values(S.eq).includes(k)){S.gem[g]--;sk[j]=g;msg=`${gemName(g)} вставлен в ${iname(I[k])}: ${gemTxt(g)}.`;sfx('coin')}}
+ else if(d.gmo){const [k,j]=d.gmo.split('|'),sk=(S.sock||{})[k],g=sk&&sk[j];if(g&&S.cu>=GOC*g[1]){S.cu-=GOC*g[1];sk[j]=null;S.gem=S.gem||{};S.gem[g]=(S.gem[g]||0)+1;msg=`${gemName(g)} вынут и вернулся в мешочек.`;sfx('blk')}}
+ else if(d.sell){const k=d.sell;if(canSell(k)){const v=sellP(k);S.cu+=v;S.own=S.own.filter(x=>x!==k);delete S.up[k];const gn=unsock(k);msg=`Продано: ${I[k].n} за ${money(v,1)}.${gn?` Самоцветы из гнёзд (${gn}) вернулись в мешочек.`:''}`;sfx('coin')}}
  else if(d.ach){const a=ACH.find(x=>x.id===d.ach);if(a&&!S.ach[a.id]&&a.v()>=a.g){S.ach[a.id]=1;msg=`<b>Достижение «${a.n}»!</b> Награда: ${give(a.r)}`;sfx('lvl')}}
  else if(d.drink){const m=maxHp();if(S.hp<m){if(d.drink==='pot'&&S.pot>0){const h=Math.min(potH(),m-S.hp);S.pot--;S.hp+=h;msg=`Ты выпил зелье: +${h} здоровья.`;sfx('heal')}else if(d.drink==='big'&&S.big>0){const h=m-S.hp;S.big--;S.hp=m;msg=`Ты выпил эликсир феникса: +${h} здоровья.`;sfx('heal')}}}
  else if(d.up&&S.pts){S[d.up]++;S.pts--;if(d.up==='vit')S.hp+=10}
@@ -2031,7 +2062,7 @@ document.addEventListener('click',ev=>{
  else if(d.dlyb){const D=dly();if(!D.bn&&D.l.every(t=>t.ok)){D.bn=1;S.big++;S.pot+=2;let x='';if(Math.random()<.3){S.dia++;x=`, алмаз ${coin('d',1,1)}`}msg=`Сундук дня: эликсир феникса, 2 зелья${x}.`;sfx('lvl')}}
  else if(t.id==='wbgo'){if(S.lv>=5&&S.wk!==wkey()){const w=wbNow();startFight(w[0],w[3],wbEnemy());return}}
  else if(d.bagf){bagF=d.bagf;bagArm=false}
- else if(t.id==='sellold'){if(!bagArm){bagArm=true}else{const ks=oldK();let v=0;ks.forEach(k=>{v+=sellP(k);S.own=S.own.filter(x=>x!==k)});S.cu+=v;bagArm=false;msg=`Продано вещей: ${ks.length}, выручка ${money(v,1)}.`;sfx('coin')}}
+ else if(t.id==='sellold'){if(!bagArm){bagArm=true}else{const ks=oldK();let v=0;ks.forEach(k=>{v+=sellP(k);unsock(k);S.own=S.own.filter(x=>x!==k)});S.cu+=v;bagArm=false;msg=`Продано вещей: ${ks.length}, выручка ${money(v,1)}.`;sfx('coin')}}
  else if(t.id==='strk'){streakTick();if(!S.strk.ok){const r=strkRw();S.strk.ok=1;msg=`Награда за ${S.strk.n}-й день подряд: ${give(r)}`;sfx('lvl')}}
  else if(t.id==='tutx'){S.tutX=1}
  else if(t.id==='resp'){const c=respCost();if(S.cu>=c){S.cu-=c;respec();S.respN++;msg=`Очки сброшены: свободно ${S.pts}. Раздай их заново.`}}
