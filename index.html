@@ -66,11 +66,11 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 svg.rig :is(path,ellipse,rect,circle):not([stroke]):not(.glw):not(.zone):not(.gsh),svg.still :is(path,ellipse,rect,circle):not([stroke]):not(.glw){stroke:#2b1d14;stroke-width:1.15;stroke-linejoin:round;paint-order:stroke}
 svg .wlf :is(path,ellipse,rect,circle):not([stroke]){stroke:none!important}
 .j{transform-box:view-box}
-.rig .tr{animation:br 2.6s ease-in-out infinite}.rig .hd{animation:hb 2.6s ease-in-out infinite}
-.rig .ua{animation:a1 2.6s ease-in-out infinite}.rig .fa{animation:a2 2.6s ease-in-out infinite}
-.rig .ua2,.rig .sd{animation:a3 2.6s ease-in-out infinite}.rig .fa2{animation:a2 2.6s ease-in-out infinite}
-.rig .cp{animation:cp 3s ease-in-out infinite}.rig .eye{animation:blink 4.6s infinite}.rig .bd{animation:ws 3.4s ease-in-out infinite}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}@keyframes ws{50%{transform:translateX(.8px) scaleY(.994)}}.rig .tl{animation:tl 1.4s ease-in-out infinite}
+html.lively .rig .tr{animation:br 2.6s ease-in-out infinite}html.lively .rig .hd{animation:hb 2.6s ease-in-out infinite}
+html.lively .rig .ua{animation:a1 2.6s ease-in-out infinite}html.lively .rig .fa{animation:a2 2.6s ease-in-out infinite}
+html.lively .rig .ua2,html.lively .rig .sd{animation:a3 2.6s ease-in-out infinite}html.lively .rig .fa2{animation:a2 2.6s ease-in-out infinite}
+html.lively .rig .cp{animation:cp 3s ease-in-out infinite}html.lively .rig .eye{animation:blink 4.6s infinite}html.lively .rig .bd{animation:ws 3.4s ease-in-out infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}@keyframes ws{50%{transform:translateX(.8px) scaleY(.994)}}html.lively .rig .tl{animation:tl 1.4s ease-in-out infinite}
 @keyframes br{50%{transform:rotate(1deg) translateY(.8px)}}@keyframes hb{50%{transform:rotate(-2deg)}}
 @keyframes a1{50%{transform:rotate(-5deg)}}@keyframes a2{50%{transform:rotate(-7deg)}}@keyframes a3{50%{transform:rotate(4deg)}}
 @keyframes cp{50%{transform:rotate(3deg)}}@keyframes tl{50%{transform:rotate(-9deg)}}
@@ -258,7 +258,21 @@ details.rules{margin-top:12px;border-top:1px solid #ffffff14;padding-top:10px}de
 .ultban{position:absolute;left:50%;top:46%;z-index:9;font:700 28px Philosopher,Georgia,serif;white-space:nowrap;text-shadow:0 0 14px currentColor,0 2px 0 #000;pointer-events:none}
 .ftr.bast::after{content:'';position:absolute;left:6%;right:6%;top:4%;bottom:2%;border-radius:50% 50% 44% 44%;border:2px solid #ffd36a;background:radial-gradient(transparent 55%,#ffd36a33);box-shadow:0 0 18px #ffd36a88;animation:dome 1.8s ease-in-out infinite;pointer-events:none;z-index:4}@keyframes dome{50%{opacity:.5}}
 .ftr.evd .rig{filter:drop-shadow(0 0 8px #b06bff)}
-.ftr.chg .rig{animation:chgp .9s ease-in-out infinite}@keyframes chgp{50%{filter:drop-shadow(0 0 12px #ff3b2a) brightness(1.15)}}
+.ftr.chg .rig{animation:chgp .9s ease-in-out infinite}
+/* дешёвое дыхание: анимируется весь svg целиком (композитор, без перерисовки); позы по частям — только в режиме «Живые позы» */
+html:not(.lively):not(.rm) .ftr{animation:idb 3.4s ease-in-out infinite;transform-origin:50% 100%}
+html:not(.lively):not(.rm) .ftr#foe{animation-delay:-1.7s}
+@keyframes idb{50%{transform:translateY(.4%) scale(1.006,.988)}}
+html:not(.lively) .rig .glw{animation:none}
+.rig .eye.bk{animation:blk1 .22s ease-in-out}
+@keyframes blk1{50%{transform:scaleY(.08)}}
+html:not(.lively) .ftr.chg .rig{animation:none;filter:drop-shadow(0 0 8px #ff3b2a)}
+html:not(.lively) .ftr.chg::before{content:"";position:absolute;left:4%;right:4%;top:6%;bottom:0;border-radius:50%;background:radial-gradient(closest-side,#ff3b2a70,#ff3b2a00);animation:chgg .9s ease-in-out infinite;pointer-events:none;z-index:0}
+@keyframes chgg{50%{opacity:.2}}
+html:not(.lively) .lgx circle{animation:none;opacity:0}html:not(.lively) .lgx.on circle{animation:lgs 1.9s ease-in-out 1}html:not(.lively) .lge{animation:none;opacity:.7}
+svg.sdl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}svg.sdl .sdr,svg.sdl .sdr2{animation:none}
+.sdl1{animation:sdl 46s ease-in-out infinite alternate}.sdl2{animation:sdl 31s ease-in-out infinite alternate-reverse}
+@keyframes sdl{from{transform:translateX(-9%)}to{transform:translateX(9%)}}html.rm .sdl{animation:none}@keyframes chgp{50%{filter:drop-shadow(0 0 12px #ff3b2a) brightness(1.15)}}
 .zone.thr{stroke:#ff4a3a;stroke-dasharray:6 4;fill:rgba(255,74,58,.14);animation:thr 1s linear infinite}@keyframes thr{to{stroke-dashoffset:-20}}
 .tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
 .tg button{height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:14px;text-align:left;padding:8px;border-radius:12px}
@@ -1080,9 +1094,11 @@ function scene0(id,al){sd=id.length*977+13;const g=`sg${id}${++uid}`;
  s+=`<rect y="196" width="400" height="44" fill="${P[2]}" opacity=".05"/>`;
  s+=`<linearGradient id="${g}hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P[2]}" stop-opacity="0"/><stop offset=".55" stop-color="${P[2]}" stop-opacity=".10"/><stop offset="1" stop-color="${P[2]}" stop-opacity="0"/></linearGradient><rect y="150" width="400" height="96" fill="url(#${g}hz)"/>`;
  if(id!=='mine'&&id!=='sunk'){const mx2=id==='city'?300:id==='frost'?90:id==='arena'?200:310,my2=id==='city'?150:70;s+=`<g opacity=".035">${[-40,-12,16,44].map(a=>`<path d="M${mx2} ${my2} L${mx2+Math.sin((a-6)*Math.PI/180)*400} ${my2+Math.cos((a-6)*Math.PI/180)*400} L${mx2+Math.sin((a+6)*Math.PI/180)*400} ${my2+Math.cos((a+6)*Math.PI/180)*400}Z" fill="${P[2]}"/>`).join('')}</g>`}
- const cool=id==='sunk'||id==='spire'||id==='frost';s+=`<g class="sdr">${[0,1,2].map(k=>`<ellipse cx="${60+k*140}" cy="${110+k*22}" rx="${90-k*10}" ry="${12+k*3}" fill="${P[2]}" opacity="${.05+k*.015}"/>`).join('')}</g><g class="sdr2">${[0,1].map(k=>`<ellipse cx="${120+k*170}" cy="${200+k*8}" rx="120" ry="10" fill="#fff" opacity=".05"/>`).join('')}</g><rect width="400" height="300" fill="#c8782a" opacity="${cool?.04:.08}"/>`;
+ const cool=id==='sunk'||id==='spire'||id==='frost';
+ // плывущие облака и туман — отдельными svg поверх сцены: их двигает композитор, сама сцена не перерисовывается каждый кадр
+ const vb=`viewBox="0 0 400 300" preserveAspectRatio="${al||'xMidYMid'} slice" aria-hidden="true"`,ov=`<svg class="sdl sdl1" ${vb}><g class="sdr">${[0,1,2].map(k=>`<ellipse cx="${60+k*140}" cy="${110+k*22}" rx="${90-k*10}" ry="${12+k*3}" fill="${P[2]}" opacity="${.05+k*.015}"/>`).join('')}</g></svg><svg class="sdl sdl2" ${vb}><g class="sdr2">${[0,1].map(k=>`<ellipse cx="${120+k*170}" cy="${200+k*8}" rx="120" ry="10" fill="#fff" opacity=".05"/>`).join('')}</g></svg>`;s+=`<rect width="400" height="300" fill="#c8782a" opacity="${cool?.04:.08}"/>`;
  s+=`<radialGradient id="${g}vg" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0e06" stop-opacity=".55"/></radialGradient><rect width="400" height="300" fill="url(#${g}vg)"/>`;
- return `<svg viewBox="0 0 400 300" preserveAspectRatio="${al||'xMidYMid'} slice" aria-hidden="true">${s}</svg>`}
+ return `<svg viewBox="0 0 400 300" preserveAspectRatio="${al||'xMidYMid'} slice" aria-hidden="true">${s}</svg>${ov}`}
 
 /* ================= ЭКРАНЫ ================= */
 const ICN={quests:'<path d="M7 4h11v14a2 2 0 0 1-2 2H6 M7 4a2 2 0 0 0-2 2v2h2 M6 20a2 2 0 0 0 2-2V4 M10 9h5 M10 13h5"/>',bag:'<path d="M6 9h12l1 11H5z M9 9V7a3 3 0 0 1 6 0v2 M9 13h6"/>',city:'<path d="M4 21V10l4 2V8l4-4 4 4v4l4-2v11H4z M10 21v-5h4v5"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/>',shop:'<path d="M5 8h14l-1 12H6z M9 8V6a3 3 0 0 1 6 0v2"/>',hero:'<path d="M5 15a7 7 0 0 1 14 0v4h-5v-3h-4v3H5z M12 8v4 M9 4.5 12 8l3-3.5"/>'};
@@ -1491,7 +1507,7 @@ function shop(){const c=cc(),lst=Object.entries(I).filter(([k,i])=>i.s===cat&&(s
 function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].c==='berserk';
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i):`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.17.5 · тест',SWV='tz-v71';
+const VER='0.17.6 · тест',SWV='tz-v72';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1514,7 +1530,7 @@ function settingsCard(){const code=codeOpen===1?btoa(unescape(encodeURIComponent
  ${codeOpen===2?`<textarea id="svin" class="code" placeholder="Вставь код сохранения"></textarea><p class="mut" style="margin:4px 0 0">Текущий герой будет заменён героем из кода.</p><button id="svload" class="pri" style="margin-top:8px">Загрузить героя</button>`:''}
  ${codeOpen===3?`<textarea id="bugtx" class="code" placeholder="Что случилось? Что ты делал перед этим?"></textarea><button id="bugcopy" style="margin-top:8px">Скопировать отчёт</button><p class="mut" style="margin:4px 0 0">К твоему тексту добавится версия игры, устройство и состояние героя. Отправь отчёт разработчику в мессенджере.</p>`:''}
  ${codeMsg?`<p style="margin:8px 0 0;color:var(--acc)">${codeMsg}</p>`:''}
- <div class="optz"><h4 style="margin:12px 0 6px">Анимация</h4>${[['noshake','Тряска экрана и приближение',1],['noflash','Вспышки при крите',1],['rm','Короткие анимации',0]].map(([k,n,inv])=>{const on=inv?!opt(k):!!opt(k);return `<label class="row" style="gap:10px;margin:6px 0"><span class="sp">${n}</span><button data-opt="${k}" class="tg${on?' on':''}" aria-pressed="${on}">${on?'Вкл':'Выкл'}</button></label>`}).join('')}${RM_OS?'<p class="mut" style="margin:4px 0 0">В настройках телефона включено уменьшение движения, анимации и так короткие.</p>':''}</div>
+ <div class="optz"><h4 style="margin:12px 0 6px">Анимация</h4>${[['noshake','Тряска экрана и приближение',1],['noflash','Вспышки при крите',1],['rm','Короткие анимации',0],['lively','Живые позы бойцов (плавнее на мощных телефонах, тяжелее на слабых)',0]].map(([k,n,inv])=>{const on=inv?!opt(k):!!opt(k);return `<label class="row" style="gap:10px;margin:6px 0"><span class="sp">${n}</span><button data-opt="${k}" class="tg${on?' on':''}" aria-pressed="${on}">${on?'Вкл':'Выкл'}</button></label>`}).join('')}${RM_OS?'<p class="mut" style="margin:4px 0 0">В настройках телефона включено уменьшение движения, анимации и так короткие.</p>':''}</div>
  ${RULES()}<p class="mut" style="margin:10px 0 0;font-size:12px">Версия ${VER}${window.__newv?' · на сервере есть новая, нажми «Обновить игру»':''}</p></div>`}
 function copyTx(t){try{navigator.clipboard.writeText(t).then(()=>{codeMsg='Скопировано.';render()},()=>{codeMsg='Не вышло скопировать сами: выдели текст и скопируй вручную.';render()})}catch(e){codeMsg='Выдели текст и скопируй вручную.';render()}}
 // серия ежедневных входов: награда растёт 7 дней подряд, потом круг повторяется
@@ -1710,7 +1726,7 @@ function endPanel(){return `<div class="over"><div class="card">${F.end.w?'<div 
 
 /* ================= АНИМАЦИЯ ================= */
 const RM_OS=matchMedia('(prefers-reduced-motion: reduce)').matches;let RM=RM_OS;
-const opt=k=>S&&S.opt?S.opt[k]:undefined;const syncRM=()=>{RM=RM_OS||!!opt('rm');document.documentElement.classList.toggle('rm',RM)};
+const opt=k=>S&&S.opt?S.opt[k]:undefined;const syncRM=()=>{RM=RM_OS||!!opt('rm');document.documentElement.classList.toggle('rm',RM);document.documentElement.classList.toggle('lively',!RM&&!!opt('lively'))};
 /* звук: синтез Web Audio, без файлов и сети */
 let AC=null,snd=true;try{snd=localStorage.getItem(KEY+'_snd')!=='0'&&localStorage.getItem('temnye_zemli_v4_snd')!=='0'}catch(e){}
 function sfx(k,wk){if(!snd)return;if(k==='hit'||k==='crit'||k==='ult'||k==='die')duck();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime,out=AC.destination;
@@ -1768,6 +1784,9 @@ function duck(){if(MU&&AC){const g=MU.g.gain,t=AC.currentTime;g.cancelScheduledV
 document.addEventListener('visibilitychange',()=>{if(AC){try{document.hidden?AC.suspend():AC.resume()}catch(e){}}});
 /* hit-stop: короткая пауза всех анимаций в момент удара */
 let hsId=0;const hsPaused=new Set();
+setInterval(()=>{if(document.hidden||RM||opt('lively'))return;const es=document.querySelectorAll('svg.rig:not(.still) .eye');if(!es.length)return;const e=es[Math.floor(Math.random()*es.length)];e.classList.add('bk');setTimeout(()=>e.classList.remove('bk'),260)},1700);
+// искры легендарного оружия: вспышка раз в несколько секунд, а не непрерывно
+setInterval(()=>{if(document.hidden||RM||opt('lively'))return;const gs=document.querySelectorAll('svg.rig:not(.still) .lgx');gs.forEach(g=>g.classList.add('on'));if(gs.length)setTimeout(()=>gs.forEach(g=>g.classList.remove('on')),2000)},5200);
 function hitStop(ms){if(RM)return;const id=++hsId;document.getAnimations().filter(a=>a.playState==='running').forEach(a=>{a.pause();hsPaused.add(a)});setTimeout(()=>{if(id!==hsId)return;hsPaused.forEach(a=>{try{a.play()}catch(e){}});hsPaused.clear()},Math.min(ms,150))}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const zy=(side,z)=>(side.dataset.w==='1'?ZYW:ZYH)[z];
