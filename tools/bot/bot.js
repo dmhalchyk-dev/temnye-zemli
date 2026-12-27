@@ -36,6 +36,11 @@ window.BOT=async function(cls,maxF){window.__bs={st:'start'};
   // легенды из осколков
   await clk('[data-cat=lg]');for(const b of [...document.querySelectorAll('[data-lcraft]')]){if(!b.disabled){await clk(b);R.log.push(`ур.${S.lv}: выкована легенда (осколки)`)}}
   await clk('[data-cat=p]');let g=0;while(S.pot<6&&S.cu>=60+reserve&&g++<10){const c0=S.cu;await clk('[data-buy=pot]');spend(c0-S.cu)}
+  // самоцветы: соединить 3 → 1 и вставить лучшие камни (предпочтение — камень своей характеристики)
+  if(window.__NOGEM!==1){await clk('[data-cat=gm]');for(const b of [...document.querySelectorAll('[data-gmj]')]){if(!b.disabled&&S.cu>reserve*3){const c0=S.cu;await clk(b);spend(c0-S.cu)}}
+   const pref={berserk:'r',rogue:'e',guard:'s',apost:'s'}[cls],sc=b=>{const g=b.dataset.gmi.split('|')[2];return +g[1]*10+(g[0]===pref?5:0)};
+   let gg=0;while(gg++<12){const bs=[...document.querySelectorAll('[data-gmi]')].filter(b=>!b.disabled);if(!bs.length)break;bs.sort((a,b)=>sc(b)-sc(a));await clk(bs[0])}
+   R.gemsIn=Object.values(S.sock||{}).flat().filter(Boolean).length}
   // заточка оружия
   if(S.cu>reserve*4){await clk('[data-cat=up]');const b=$q(`[data-forge="${S.eq.w}"]`);if(b&&!b.disabled){const c0=S.cu;await clk(b);spend(c0-S.cu)}}}
  async function heal(){const m=maxHp();if(S.hp>=m*.7)return;if(S.cu>=20*S.lv+60){await go('city');const c0=S.cu;if(await clk('#rest')){rec().rest++;spend(c0-S.cu);return}}
@@ -69,5 +74,5 @@ window.BOT=async function(cls,maxF){window.__bs={st:'start'};
   if(F)await finish();
   const [l,m,k]=target();const w=await fightAt(l,m,k);if(w===null){R.log.push(`не смог начать бой ${m}@${l} scr=${scr} F=${!!F} hp=${S.hp}/${maxHp()} msg=${String(msg).slice(0,80)}`);tf++}
  }
- R.lv[S.lv]=R.lv[S.lv]||{};R.lv[S.lv].cuEnd=S.cu;R.final={lv:S.lv,cu:S.cu,dia:S.dia,lsh:S.lsh||0,gems:S.gem||{},set:(setInfo(S.eq)||{}).name,setn:(setInfo(S.eq)||{}).n,gl:S.gl||0,eq:Object.values(S.eq).map(k=>k&&I[k].n),stats:pst(),fights:tf,days:R.days,ms:window.__realNow()-t0,q:S.q,hq:S.hq.s};R.shards.push([R.days,S.lsh||0,S.lv]);
+ R.lv[S.lv]=R.lv[S.lv]||{};R.lv[S.lv].cuEnd=S.cu;R.final={lv:S.lv,cu:S.cu,dia:S.dia,lsh:S.lsh||0,gems:S.gem||{},sock:S.sock||{},set:(setInfo(S.eq)||{}).name,setn:(setInfo(S.eq)||{}).n,gl:S.gl||0,eq:Object.values(S.eq).map(k=>k&&I[k].n),stats:pst(),fights:tf,days:R.days,ms:window.__realNow()-t0,q:S.q,hq:S.hq.s};R.shards.push([R.days,S.lsh||0,S.lv]);
  return R}
