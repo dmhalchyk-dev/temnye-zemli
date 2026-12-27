@@ -1575,7 +1575,7 @@ function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  const gd=i&&sockN(k)?`<i class="gdots">${Array.from({length:sockN(k)},(_,j)=>{const g=socks(k)[j];return `<b style="${g?`background:${GEM[g[0]].c}`:''}"></b>`}).join('')}</i>`:'';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i)+gd:`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.18.5 · тест',SWV='tz-v79';
+const VER='0.18.6 · тест',SWV='tz-v80';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1669,7 +1669,7 @@ function fight(){const e=F.e,c=CL[cc()],ready=F.atk&&F.blk,pf=fxSum(S.eq),se=F.s
 ${S.tut<3&&!F.end?`<div class="coach" id="coach">${coachTxt()}</div>`:''}
  <div class="acts"><button class="pri" id="hit" ${ready?'':'disabled'}>Ударить</button>
  <button id="skill" ${ready&&!F.cd&&c.sk?'':'disabled'} title="${c.sk}: ${c.sd}">${c.sk||'Нет навыка'}${F.cd?`<span class="bdg">${F.cd}</span>`:''}</button>
- <button id="pot" ${(S.pot||S.big)&&F.blk?'':'disabled'}>Зелье<span class="bdg" style="background:#3fae7a">${S.pot+S.big}</span></button></div>
+ ${!(S.pot||S.big)&&!e.bot&&!F.end?`<button id="potbuy" ${S.cu>=60?'':'disabled'} title="Купить зелье лечения за 60 меди">Купить зелье<span class="bdg" style="background:#8a6538">60</span></button>`:`<button id="pot" ${(S.pot||S.big)&&F.blk?'':'disabled'}>Зелье<span class="bdg" style="background:#3fae7a">${S.pot+S.big}</span></button>`}</div>
  ${c.ul?`<button id="ult" class="ultb${F.ult>=100?' rdy':''}" style="--u:${F.ult}%;--uc:${c.uc}" ${ready&&F.ult>=100?'':'disabled'} title="${c.ul}: ${c.ud}"><b>${c.ul}</b><span>${F.ult>=100?'готово!':`заряд ${F.ult} из 100`}</span></button>`:''}
  <div class="ctrl"><div class="pan bk"><div class="tag" id="tb">Блок: ${F.blk?ZN[F.blk]:'выбери'}</div><div class="zb">${Z.map(z=>`<button data-b="${z}" class="${F.blk===z?'on':''}">${zIcon(z)}${ZN[z]}</button>`).join('')}</div></div>
  <div class="pan ak"><div class="tag" id="ta">Удар: ${F.atk?ZN[F.atk]:'выбери'}</div><div class="zb">${Z.map(z=>`<button data-a="${z}" class="${F.atk===z?'on':''}">${zIcon(z)}${ZN[z]}</button>`).join('')}</div></div></div>
@@ -1682,7 +1682,7 @@ ${S.tut<3&&!F.end?`<div class="coach" id="coach">${coachTxt()}</div>`:''}
 function syncCtrl(){const r=F.atk&&F.blk;
  document.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x.dataset.a===F.atk));document.querySelectorAll('[data-b]').forEach(x=>x.classList.toggle('on',x.dataset.b===F.blk));
  $('#ta').textContent='Удар: '+(F.atk?ZN[F.atk]:'выбери');$('#tb').textContent='Блок: '+(F.blk?ZN[F.blk]:'выбери');
- $('#hit').disabled=!r;$('#skill').disabled=!(r&&!F.cd&&CL[cc()].sk);$('#pot').disabled=!((S.pot||S.big)&&F.blk);const u=$('#ult');if(u)u.disabled=!(r&&F.ult>=100);const co=$('#coach');if(co){co.innerHTML=coachTxt();const bk=$('.pan.bk'),ak=$('.pan.ak');bk&&bk.classList.toggle('hl',!F.blk);ak&&ak.classList.toggle('hl',!!F.blk&&!F.atk)}}
+ $('#hit').disabled=!r;$('#skill').disabled=!(r&&!F.cd&&CL[cc()].sk);{const pb=$('#pot');if(pb)pb.disabled=!((S.pot||S.big)&&F.blk)}const u=$('#ult');if(u)u.disabled=!(r&&F.ult>=100);const co=$('#coach');if(co){co.innerHTML=coachTxt();const bk=$('.pan.bk'),ak=$('.pan.ak');bk&&bk.classList.toggle('hl',!F.blk);ak&&ak.classList.toggle('hl',!!F.blk&&!F.atk)}}
 const mcI=()=>{if(F&&F.mc===undefined){const m=EMEC[F.id]||(F.e.wk?EMEC[wbNow()[0]]:null)||0;F.mc=m;F.bar=m&&m.bar?R0(F.e.hp*m.bar.v):0;F.barT=0;F.mn=null;F.mnT=m&&m.sum?2-m.sum.every:0}};
 let autoF=false,autoKeep=false;
 // автобой: блок туда, куда враг готовит сокрушительный удар, иначе наугад; против боссов не повторять прошлую зону удара; зелье при трети здоровья
@@ -2033,7 +2033,7 @@ document.addEventListener('click',ev=>{
   if(d.a&&!F.end){F.atk=d.a;return syncCtrl()}if(d.b&&!F.end){F.blk=d.b;return syncCtrl()}
   if(t.id==='auto'){autoF=!autoF;autoKeep=autoF;if(autoF)autoStep();else{const b=$('#auto');if(b){b.classList.remove('on');b.firstChild.textContent='Автобой'}}return}
   if(busy)return;
-  if(t.id==='hit')return turn('hit');if(t.id==='skill')return turn('skill');if(t.id==='ult')return turn('ult');if(t.id==='pot')return turn('pot');
+  if(t.id==='hit')return turn('hit');if(t.id==='skill')return turn('skill');if(t.id==='ult')return turn('ult');if(t.id==='potbuy'){if(!busy&&!F.end&&!F.e.bot&&S.cu>=60){S.cu-=60;S.pot++;sfx('coin');save();render()}return}if(t.id==='pot')return turn('pot');
   if(t.id==='dgnext'&&S.dun&&S.dun.ev&&!S.dun.ev.done){curLoc=F.loc;F=null;scr='dgev';save();render();window.scrollTo(0,0);return}
   if(t.id==='dgnext'&&S.dun){if(S.dun.ev)S.dun.ev=null;const l=LOC.find(x=>x.id===S.dun.loc),[id,e]=dgEnemy(l,S.dun.f);F=null;startFight(id,l.id,e,S.dun.f);window.scrollTo(0,0);return}
   if(t.id==='dgquit'){S.dun=null;S.hp=maxHp();curLoc=F.loc;F=null;scr='loc';msg='Ты выбрался из подземелья и перевязал раны. Сундук остался внизу.';save();render();return}
