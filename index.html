@@ -778,7 +778,13 @@ const ACH0=[
  {id:'dly20',n:'Верный долгу',d:'Выполни 20 поручений дня',v:()=>S.st.dly||0,g:20,r:{big:2}},
  {id:'gl10',n:'Слава долины',d:'Получи 10 рангов славы',v:()=>S.gl||0,g:10,r:{dia:2}},
  {id:'szn1',n:'Сезонный боец',d:'Заверши сезон арены',v:()=>S.st.szn||0,g:1,r:{cu:20000}},
- {id:'rich',n:'Богач',d:'Заработай в боях 10 золота',v:()=>S.st.ern,g:100000,r:{big:1}}];
+ {id:'rich',n:'Богач',d:'Заработай в боях 10 золота',v:()=>S.st.ern,g:100000,r:{big:1}},
+ {id:'gm1',n:'Огранщик',d:'Вставь первый самоцвет',v:()=>Object.values(S.sock||{}).flat().filter(Boolean).length,g:1,r:{cu:1000}},
+ {id:'gm25',n:'Собиратель самоцветов',d:'Найди 25 самоцветов',v:()=>(S.st.gems||0),g:25,r:{cu:15000}},
+ {id:'gm3',n:'Совершенство',d:'Получи совершенный камень',v:()=>Object.entries(S.gem||{}).filter(([k,n])=>k[1]==='3'&&n>0).length+Object.values(S.sock||{}).flat().filter(g=>g&&g[1]==='3').length,g:1,r:{dia:1}},
+ {id:'sv1',n:'Свой путь',d:'Надень полный комплект с уклоном',v:()=>{const si=setInfo(S.eq),w=I[S.eq.w];return si&&!si.L&&w&&w.sv&&si.n>=si.need?1:0},g:1,r:{dia:1}},
+ {id:'bs30',n:'Знаток чудищ',d:'Победи 30 разных видов врагов',v:()=>Object.keys(S.kills||{}).length,g:30,r:{dia:1}},
+ {id:'hv10',n:'Бывалый странник',d:'Встреть 10 событий на охоте',v:()=>(S.st.hev||0),g:10,r:{big:1}}];
 const ACH=ACH0.map(a=>a.r&&a.r.cu?{...a,r:{...a.r,cu:Math.round(a.r.cu*.9)}}:a);
 const KEY='temnye_zemli_v5',MAXLV=15;
 let S=null,F=null,scr='city',msg='',scl=null,shopAll=false,cat='w',tryOn=null,resetArm=false,busy=false,uid=0;
@@ -1595,7 +1601,7 @@ function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  const gd=i&&sockN(k)?`<i class="gdots">${Array.from({length:sockN(k)},(_,j)=>{const g=socks(k)[j];return `<b style="${g?`background:${GEM[g[0]].c}`:''}"></b>`}).join('')}</i>`:'';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i)+gd:`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.18.17 · тест',SWV='tz-v91';
+const VER='0.18.18 · тест',SWV='tz-v92';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
