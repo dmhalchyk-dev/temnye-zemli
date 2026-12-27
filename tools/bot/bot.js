@@ -31,7 +31,7 @@ window.BOT=async function(cls,maxF){window.__bs={st:'start'};
   const reserve=60*3+20*S.lv;
   for(const s of ['w','b','h','o','f','a']){if(s==='o'&&cls==='berserk')continue;
    const cur=S.eq[s]&&I[S.eq[s]],ct=cur&&!cur.L?(cur.t??-1):cur&&cur.L?99:-1;
-   const c=ITEMS.filter(([k,i])=>i.s===s&&i.c===cls&&!i.L&&!i.dia&&i.lv<=S.lv&&(i.t??0)>ct&&!S.own.includes(k)&&i.cu<=S.cu-reserve).sort((a,b)=>(b[1].t??0)-(a[1].t??0))[0];
+   const c=ITEMS.filter(([k,i])=>i.s===s&&i.c===cls&&!i.L&&!i.dia&&i.lv<=S.lv&&(i.t??0)>ct&&!S.own.includes(k)&&i.cu<=S.cu-reserve&&!(window.__SV&&(i.t??0)>=6&&i.sv!==window.__SV&&ITEMS.some(([k2,j])=>j.sv===window.__SV&&j.s===s&&j.c===cls))).sort((a,b)=>(b[1].t??0)-(a[1].t??0)||((b[1].sv===window.__SV)-(a[1].sv===window.__SV)))[0];
    if(c){await clk(`[data-cat=${s}]`);const c0=S.cu;if(await clk(`[data-buy=${c[0]}]`)){spend(c0-S.cu);R.log.push(`ур.${S.lv}: куплено ${c[1].n}`)}}}
   // легенды из осколков
   await clk('[data-cat=lg]');for(const b of [...document.querySelectorAll('[data-lcraft]')]){if(!b.disabled){await clk(b);R.log.push(`ур.${S.lv}: выкована легенда (осколки)`)}}
@@ -69,5 +69,5 @@ window.BOT=async function(cls,maxF){window.__bs={st:'start'};
   if(F)await finish();
   const [l,m,k]=target();const w=await fightAt(l,m,k);if(w===null){R.log.push(`не смог начать бой ${m}@${l} scr=${scr} F=${!!F} hp=${S.hp}/${maxHp()} msg=${String(msg).slice(0,80)}`);tf++}
  }
- R.lv[S.lv]=R.lv[S.lv]||{};R.lv[S.lv].cuEnd=S.cu;R.final={lv:S.lv,cu:S.cu,dia:S.dia,lsh:S.lsh||0,gems:S.gem||{},gl:S.gl||0,eq:Object.values(S.eq).map(k=>k&&I[k].n),stats:pst(),fights:tf,days:R.days,ms:window.__realNow()-t0,q:S.q,hq:S.hq.s};R.shards.push([R.days,S.lsh||0,S.lv]);
+ R.lv[S.lv]=R.lv[S.lv]||{};R.lv[S.lv].cuEnd=S.cu;R.final={lv:S.lv,cu:S.cu,dia:S.dia,lsh:S.lsh||0,gems:S.gem||{},set:(setInfo(S.eq)||{}).name,setn:(setInfo(S.eq)||{}).n,gl:S.gl||0,eq:Object.values(S.eq).map(k=>k&&I[k].n),stats:pst(),fights:tf,days:R.days,ms:window.__realNow()-t0,q:S.q,hq:S.hq.s};R.shards.push([R.days,S.lsh||0,S.lv]);
  return R}

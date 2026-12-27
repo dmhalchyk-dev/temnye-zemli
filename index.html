@@ -269,6 +269,13 @@ html:not(.lively) .rig .glw{animation:none}
 html:not(.lively) .ftr.chg .rig{animation:none;filter:drop-shadow(0 0 8px #ff3b2a)}
 html:not(.lively) .ftr.chg::before{content:"";position:absolute;left:4%;right:4%;top:6%;bottom:0;border-radius:50%;background:radial-gradient(closest-side,#ff3b2a70,#ff3b2a00);animation:chgg .9s ease-in-out infinite;pointer-events:none;z-index:0}
 @keyframes chgg{50%{opacity:.2}}
+/* v0.18.1: компактные карточки жителей — лицо слева, всё остальное колонкой справа */
+.card.npc{padding:9px 10px;margin-top:8px}.npw{display:flex;gap:9px;align-items:flex-start}.npw>.ava{width:36px!important;height:36px!important;margin-top:2px}
+.npc .nh{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 7px;line-height:1.25}.npc .nh h3{font-size:15.5px!important;margin:0}.npc .nh .mut{font-size:12px}.npc .nh .qmark{width:22px;height:22px;font-size:13px;margin-left:auto;align-self:center}
+.npc .bub{margin-top:5px!important;padding:5px 9px!important;font-size:13.5px!important;line-height:1.35!important;border-radius:8px!important}.npc .bub::before{left:10px!important;width:8px!important;height:8px!important;top:-5px!important}
+.qln{display:flex;align-items:center;gap:8px;margin-top:6px}.qln .qbar{flex:1;margin:0!important;height:6px}.qln>span{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.qrw{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.4}.qrw .cn{font-size:12.5px;padding:0 6px 0 3px;white-space:nowrap}.qrr{color:#e3d2b0}.qrw .cn i{width:11px;height:11px}
+.npc button{min-height:38px!important;margin-top:7px!important;font-size:15px}.npc .bcol2 button .st2{font-size:12px}
 .gico{width:44px;display:grid;place-items:center;flex:none}.gsl{flex-basis:100%;display:grid;gap:6px;margin-top:6px}.gsk{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px dashed #8a6538;border-radius:8px;flex-wrap:wrap}.gsk.on{border-style:solid;background:#e8b04a12}.gsk>span{flex:1;font-size:13px;line-height:1.3}.gsk>button{min-height:38px;font-size:13px;padding:4px 10px}.gpk{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}.gpk button{display:flex;flex-direction:column;align-items:center;min-height:46px;min-width:52px;padding:4px 6px;gap:1px}.gpk small{font-size:11px;line-height:1.1}svg.gem{flex:none;display:block}.slot{position:relative}.gdots{position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;gap:3px;pointer-events:none}.gdots b{width:8px;height:8px;transform:rotate(45deg);border:1px solid #e8c070;background:#1a110a;box-shadow:0 0 0 1px #1a110a}.jsec{padding:4px 0 8px}.jsec+.jsec{border-top:1px solid #6b4f2e66;margin-top:6px;padding-top:10px}
 /* крылья, шарф, хвост призрака, святые искры: без «Живых поз» играют короткими порывами (класс .mv), в остальное время стоят на паузе и не перерисовывают фигуру */
 html:not(.lively) svg.rig :is(.gtl,.hmt>g,.scf,.wng){animation-play-state:paused}html:not(.lively) svg.rig.mv :is(.gtl,.hmt>g,.scf,.wng){animation-play-state:running}
@@ -500,12 +507,27 @@ Object.entries(FXA).forEach(([k,v])=>{I[k].fx=v});
 const SETN={berserk:['Рубаки','Налётчика','Ярла','Рунного воина','Ярости','Дракона','Горного короля'],rogue:['Бродяги','Следопыта','Разбойника','Тени','Ночи','Звездочёта','Пустоты'],guard:['Стражника','Латника','Рыцаря','Рунного рыцаря','Бастиона','Пламени','Звёздного стража'],apost:['Послушника','Странника','Проповедника','Пилигрима','Откровения','Серафима','Небесного хора']};
 const SETP={berserk:['w','h','b','f'],rogue:['w','o','h','b','f'],guard:['w','o','h','b','f'],apost:['w','o','h','b','f']},SETPL={berserk:['w','h','b','f'],rogue:['w','o','h','b','f'],guard:['w','o','h','b','f'],apost:['w','o','h','b','f']};
 const SB={berserk:{h:T=>({str:Math.ceil(T/2)}),f:T=>({vit:T,fx:[['vamp',1+Math.ceil(T/2)]]})},rogue:{h:T=>({kr:Math.ceil(T/2)}),f:T=>({kr:T,vit:T,fx:[['poison',T>=5?2:1]]})},guard:{h:T=>({bl:T}),f:T=>({ar:2*T,vit:T,fx:[['stone',1+Math.ceil(T/2)]]})},apost:{h:T=>({vit:Math.ceil(T/2)}),f:T=>({ar:T,vit:T,fx:[['regen',1+Math.ceil(T/2)]]})}};
-const setName=(c,L,t)=>L?'Легендарный комплект':`Комплект ${SETN[c][t-1]}`;
-const setTag=k=>{const i=I[k];if(!i||!i.c||!['w','o','h','b','f'].includes(i.s)||!(i.L||i.t>=1))return '';if(!(i.L?SETPL:SETP)[i.c].includes(i.s))return '';return `<span class="st2 setl" style="color:${CL[i.c].col}">◆ ${setName(i.c,i.L,i.t)}</span>`};
+// v0.18.1: с 10 уровня у каждого класса по два дополнительных комплекта со своим уклоном (sv — вариант комплекта)
+const SVD={
+ berserk:{bl:{n:['Кровопийцы','Багровой луны'],u:'живучесть и вампиризм',col:['#8a1a2a','#4a0a14','#ff3b5a'],wfx:[['vamp',3]],adj:(o,s,t)=>{if(o.str)o.str=Math.max(0,o.str-1);o.vit=(o.vit||0)+Math.ceil(t/2)},h:T=>({vit:T}),f:T=>({fx:[['vamp',2+Math.ceil(T/2)],['second',30+5*T]]})},
+  ex:{n:['Палача','Секача'],u:'криты и кровотечение',col:['#4a4440','#1e1a18','#ff8a3a'],wfx:[['bleed',6]],adj:(o,s,t)=>{if(o.str)o.str=Math.max(0,o.str-1);o.kr=(o.kr||0)+t-2;o.acc=(o.acc||0)+2},h:T=>({kr:T}),f:T=>({fx:[['bleed',3+T],['pierce',2*T]]})}},
+ rogue:{vn:{n:['Отравителя','Чумной тени'],u:'яд и стойкость',col:['#3a6a2a','#16300e','#9bff5a'],wfx:[['poison',2]],adj:(o,s,t)=>{o.vit=(o.vit||0)+Math.ceil(t/2);if(o.uv)o.uv=Math.max(0,o.uv-t)},h:T=>({vit:T}),f:T=>({fx:[['poison',3],['regen',Math.ceil(T/2)]]})},
+  dl:{n:['Дуэлянта','Танцующего клинка'],u:'уворот и ответный удар',col:['#c8c8d8','#5a5a7a','#e8f0ff'],wfx:[['riposte',8]],adj:(o,s,t)=>{o.uv=(o.uv||0)+t;o.acc=(o.acc||0)+2;if(o.kr)o.kr=Math.max(0,o.kr-2)},h:T=>({uv:2*T}),f:T=>({acc:2*T,fx:[['riposte',6+2*T]]})}},
+ guard:{th:{n:['Терновника','Железного терна'],u:'броня и шипы',col:['#4a6a3a','#22341a','#c8ff7a'],wfx:[['thorns',4]],adj:(o,s,t)=>{o.ar=(o.ar||0)+t;if(o.bl)o.bl=Math.max(0,o.bl-t)},h:T=>({fx:[['thorns',T]]}),f:T=>({ar:2*T,fx:[['thorns',T],['regen',Math.ceil(T/2)]]})},
+  kn:{n:['Карателя','Инквизитора'],u:'натиск и оглушение',col:['#3a2a2a','#160c0c','#ff5a3a'],wfx:[['stun',8]],adj:(o,s,t)=>{if(s==='w'){o.mn+=2;o.mx+=3}o.acc=(o.acc||0)+2;o.str=(o.str||0)+1;if(o.bl)o.bl=Math.max(0,o.bl-2*t)},h:T=>({acc:2*T}),f:T=>({str:Math.ceil(T/2),fx:[['stun',4+T],['pierce',2*T]]})}},
+ apost:{fl:{n:['Пламенного слова','Солнечного суда'],u:'урон и пробой',col:['#e8803a','#7a3010','#ffcf4a'],wfx:[['pierce',8]],adj:(o,s,t)=>{if(s==='w'){o.mn+=2;o.mx+=3}o.str=(o.str||0)+Math.ceil(t/3);if(o.akr)o.akr=Math.max(0,o.akr-t)},h:T=>({str:Math.ceil(T/2)}),f:T=>({fx:[['pierce',2*T],['rage',1]]})},
+  mr:{n:['Мученика','Святого мученика'],u:'стойкость и возмездие',col:['#e8e0d0','#7a6a5a','#ff8a8a'],wfx:[['regen',3]],adj:(o,s,t)=>{o.vit=(o.vit||0)+Math.ceil(t/2);o.ar=(o.ar||0)+2},h:T=>({vit:T}),f:T=>({ar:T,fx:[['thorns',T],['second',30+5*T]]})}}};
+const SVNOUN={berserk:{w:'Секира',h:'Шлем',b:'Доспех',f:'Сапоги'},rogue:{w:'Кинжал',o:'Нож',h:'Маска',b:'Плащ',f:'Поступь'},guard:{w:'Меч',o:'Щит',h:'Шлем',b:'Латы',f:'Сабатоны'},apost:{w:'Посох',o:'Книга',h:'Венец',b:'Риза',f:'Поступь'}};
+Object.entries(SVD).forEach(([c,vs])=>Object.entries(vs).forEach(([v,d])=>[6,7].forEach(t=>Object.keys(SVNOUN[c]).forEach(sl=>{const b=I[c+sl+t];if(!b)return;const o=JSON.parse(JSON.stringify(b)),[ca,cb,cg]=d.col,nm=d.n[t-6];
+ o.n=`${SVNOUN[c][sl]} ${nm[0].toLowerCase()+nm.slice(1)}`;o.sv=v;o.lv=t===6?10:13;o.cu=R0((b.cu||0)*1.1);d.adj(o,sl,t);if(sl==='w')o.fx=d.wfx.map(x=>[x[0],x[1]+(t-6)*2]);
+ const lk=o.lk||{};if(sl==='w'){lk.c=ca;lk.g=cg}else if(sl==='o'){lk.c=ca;lk.em=cg;lk.g=cg}else if(sl==='h'){lk.c=ca;lk.g=cg}else if(sl==='b'){lk.c1=ca;lk.c2=cb;lk.g=cg;if(lk.cape)lk.cape=cb;if(lk.tab)lk.tab=cb;if(lk.em)lk.em=cg}else if(sl==='f'){lk.c=ca;lk.g=cg}o.lk=lk;add(c+sl+t+v,o)}))));
+const setB=(c,sv)=>sv&&SVD[c]&&SVD[c][sv]?SVD[c][sv]:SB[c];
+const setName=(c,L,t,sv)=>L?'Легендарный комплект':sv&&SVD[c]&&SVD[c][sv]?`Комплект ${SVD[c][sv].n[(t||6)-6]}`:`Комплект ${SETN[c][t-1]}`;
+const setTag=k=>{const i=I[k];if(!i||!i.c||!['w','o','h','b','f'].includes(i.s)||!(i.L||i.t>=1))return '';if(!(i.L?SETPL:SETP)[i.c].includes(i.s))return '';return `<span class="st2 setl" style="color:${CL[i.c].col}">◆ ${setName(i.c,i.L,i.t,i.sv)}${i.sv?` · ${SVD[i.c][i.sv].u}`:''}</span>`};
 function setInfo(eq){const w=I[eq.w];if(!w||!w.c||!(w.L||w.t>=1))return null;const c=w.c,L=!!w.L,T=L?cl(Math.ceil(((S&&S.lv)||6)/2)+1,5,9):w.t,ps=(L?SETPL:SETP)[c];
- const has=ps.filter(sl=>{const i=eq[sl]&&I[eq[sl]];return i&&i.c===c&&(L?i.L:(!i.L&&i.t===w.t))}),n=has.length,need=ps.length;
+ const has=ps.filter(sl=>{const i=eq[sl]&&I[eq[sl]];return i&&i.c===c&&(L?i.L:(!i.L&&i.t===w.t&&(i.sv||'')===(w.sv||'')))}),n=has.length,need=ps.length,B=L?SB[c]:setB(c,w.sv);
  const bon={};const addB=o=>Object.entries(o).forEach(([k,v])=>{if(k==='fx')bon.fx=(bon.fx||[]).concat(v);else bon[k]=(bon[k]||0)+v});
- if(n>=3)addB(SB[c].h(T));if(n>=need)addB(SB[c].f(T));return {c,L,T,ps,has,n,need,name:setName(c,L,w.t),bon,half:SB[c].h(T),full:SB[c].f(T)}}
+ if(n>=3)addB(B.h(T));if(n>=need)addB(B.f(T));return {c,L,T,ps,has,n,need,name:setName(c,L,w.t,L?0:w.sv),bon,half:B.h(T),full:B.f(T)}}
 // таланты: на 2, 4, 6, 8, 10, 12 и 14 уровне выбор одного из трёх
 const TAL=[
  {lv:2,o:[['t2a','Жажда крови',{fx:[['vamp',3]]}],['t2b','Толстая шкура',{ar:4,vit:1}],['t2c','Зоркий глаз',{kr:5,acc:5}]]},
@@ -1176,10 +1198,10 @@ function npcCard(n){const x=npcQ(n);let body;
  else if(!x)body=`<div class="bub">${n.main?'Цитадель пала. Долина свободна, а ты легенда этих земель.':'Спасибо тебе, герой. Мне больше нечего просить.'}</div>`;
  else if(x.q.lv&&S.lv<x.q.lv)body=`<div class="bub">${n.hi}</div><p class="mut" style="margin:8px 0 0">Следующее задание откроется на ${x.q.lv} уровне.</p>`;
  else{const q=x.q,done=x.c>=q.k,num=n.main?`Задание ${S.q+1} из ${Q.length}`:n.bounty?'Заказ на головы':`Задание ${(S.nq[n.id]||0)+1} из ${n.q.length}`;
-  body=`<div class="bub">${done?(n.ty||'Отличная работа!'):q.t}</div><div class="row" style="margin-top:8px"><span class="mut sp">${num}${q.drop?` · ${q.drop}`:''}</span><span class="mut">${Math.min(x.c,q.k)} из ${q.k}</span></div><div class="qbar"><i style="width:${Math.min(1,x.c/q.k)*100}%"></i></div>
-  <div class="mut" style="margin-top:6px">Награда: ${rewTxt(q)}</div>
+  body=`<div class="bub">${done?(n.ty||'Отличная работа!'):q.t}</div><div class="qln"><div class="qbar"><i style="width:${Math.min(1,x.c/q.k)*100}%"></i></div><span>${Math.min(x.c,q.k)} из ${q.k}</span></div>
+  <div class="qrw">${n.main?`${S.q+1}/${Q.length}`:n.bounty?'заказ':`${(S.nq[n.id]||0)+1}/${n.q.length}`}${q.drop?` · ${q.drop}`:''} · <span class="qrr">${rewTxt(q)}</span></div>
   ${done?`<button class="pri" ${n.main?'id="qdone"':n.bounty?'data-bty="done"':`data-npc="${n.id}"`} style="width:100%;margin-top:10px">Сдать задание</button>`:n.bounty?'<button data-bty="new" style="width:100%;margin-top:10px">Взять другой заказ</button>':''}`}
- return `<div class="card npc${x&&x.c>=x.q.k&&(!x.q.lv||S.lv>=x.q.lv)?' rdy':''}"><div class="row">${face(n.lk)}<div class="sp"><h3 style="font-size:19px">${n.n}</h3><div class="mut">${n.r}</div></div>${x&&x.c>=x.q.k&&(!x.q.lv||S.lv>=x.q.lv)?'<span class="qmark">!</span>':''}</div>${body}</div>`}
+ return `<div class="card npc${x&&x.c>=x.q.k&&(!x.q.lv||S.lv>=x.q.lv)?' rdy':''}"><div class="npw">${face(n.lk)}<div class="sp"><div class="nh"><h3>${n.n}</h3><span class="mut">${n.r}</span>${x&&x.c>=x.q.k&&(!x.q.lv||S.lv>=x.q.lv)?'<span class="qmark">!</span>':''}</div>${body}</div></div></div>`}
 const hqVal=k=>k==='lv'?S.lv:k==='cu'?S.cu:S.st[k]||0;
 const hqMet=h=>Object.entries(h.need).every(([k,v])=>hqVal(k)>=v);
 const hqSeen=()=>S.hq.s>0||S.hq.acc||hqMet(HQ[0]);
@@ -1350,7 +1372,7 @@ function forge(){const ks=[...new Set(Object.values(S.eq).filter(Boolean).concat
   const nx={...I[k]};S.up[k]=u+1;const ni=upI(k);u?S.up[k]=u:delete S.up[k];const gain=I[k].s==='w'?`урон ${i.mn}–${i.mx} → ${ni.mn}–${ni.mx}`:I[k].s==='a'?`выносливость ${i.vit||0} → ${ni.vit}`:`броня ${i.ar||0} → ${ni.ar}${ni.bl&&ni.bl!==i.bl?`, блок ${i.bl} → ${ni.bl}`:''}`,cst=upCost(k);
   return `<div class="it">${icb(k,i)}<div class="sp"><b>${iname(i)}</b>${on?' <span class="mut" style="font-size:12px">надето</span>':''}<span class="st2">+${u+1}: ${gain}</span><span class="st2">Шанс ${UPC[u]} из 100</span></div><button data-forge="${k}" ${S.cu>=cst?'':'disabled'}>${money(cst,1)}</button></div>`}).join('')||'<p class="mut">Нет вещей для заточки.</p>')}
 let bagF='all',bagArm=false;
-const oldK=()=>S.own.filter(k=>{if(!canSell(k)||upL(k))return false;const i=I[k],e=S.eq[i.s]&&I[S.eq[i.s]];return e&&(e.L||(e.lv||0)>(i.lv||0)||(e.t||0)>(i.t||0))});
+const oldK=()=>S.own.filter(k=>{if(!canSell(k)||upL(k))return false;const i=I[k],e=S.eq[i.s]&&I[S.eq[i.s]];return e&&(e.L||(e.t||0)>(i.t||0)||((e.t||0)===(i.t||0)&&(e.sv||'')===(i.sv||'')&&(e.lv||0)>(i.lv||0)))});
 function upGain(k){const i=upI(k),u=upL(k);S.up[k]=u+1;const ni=upI(k);u?S.up[k]=u:delete S.up[k];
  return I[k].s==='w'?`урон ${i.mn}–${i.mx} → ${ni.mn}–${ni.mx}`:I[k].s==='a'?`выносливость ${i.vit||0} → ${ni.vit}`:`броня ${i.ar||0} → ${ni.ar}${ni.bl&&ni.bl!==i.bl?`, блок ${i.bl} → ${ni.bl}`:''}`}
 function cmpEq(k){const i=upI(k),ek=S.eq[I[k].s];if(!ek||ek===k)return '';const e=upI(ek),d=[];
@@ -1413,8 +1435,8 @@ const bonTxt=o=>{const a=[];['str','agi','acc','vit','ar','bl','uv','kr'].forEac
 function itemCard(){const k=infoK,b=I[k];if(!b)return '';const i=upI(k),on=S.eq[b.s]===k,own=on||S.own.includes(k),lo=S.lv<(b.lv||1),u=upL(k),rc=b.L?'#b98cff':RAR[b.t||0];
  const st=[];if(i.mn)st.push(['Урон',`${i.mn}–${i.mx}`]);['ar','bl','acc','uv','kr','akr','str','agi','vit'].forEach(x=>{if(i[x])st.push([SN[x][0].toUpperCase()+SN[x].slice(1),'+'+i[x]])});
  const fx=(b.fx||[]).map(([f,p])=>`<div class="ifx"><b>✦ ${FXD[f].n}</b><span>${FXD[f].d(p)}</span></div>`).join('');
- let set='';if(setTag(k)){const L=!!b.L,c=b.c,ps=(L?SETPL:SETP)[c],has=ps.filter(sl=>{const e=S.eq[sl]&&I[S.eq[sl]];return e&&e.c===c&&(L?e.L:(!e.L&&e.t===b.t))}).length,T=L?cl(Math.ceil(S.lv/2)+1,5,9):b.t;
-  set=`<div class="isec"><div class="row"><b class="sp" style="color:${CL[c].col}">◆ ${setName(c,L,b.t)}</b><span class="mut">надето ${has} из ${ps.length}</span></div><div class="mut" style="margin-top:4px">Вещи: ${ps.map(x=>SLOT[x].toLowerCase()).join(', ')}</div><div style="margin-top:4px;${has>=3?'':'opacity:.6'}">3 вещи: ${bonTxt(SB[c].h(T))}</div><div style="${has>=ps.length?'':'opacity:.6'}">Полный: ${bonTxt(SB[c].f(T))}</div></div>`}
+ let set='';if(setTag(k)){const L=!!b.L,c=b.c,ps=(L?SETPL:SETP)[c],has=ps.filter(sl=>{const e=S.eq[sl]&&I[S.eq[sl]];return e&&e.c===c&&(L?e.L:(!e.L&&e.t===b.t&&(e.sv||'')===(b.sv||'')))}).length,T=L?cl(Math.ceil(S.lv/2)+1,5,9):b.t,B=L?SB[c]:setB(c,b.sv);
+  set=`<div class="isec"><div class="row"><b class="sp" style="color:${CL[c].col}">◆ ${setName(c,L,b.t,L?0:b.sv)}</b><span class="mut">надето ${has} из ${ps.length}</span></div>${!L&&b.sv?`<div style="margin-top:2px;color:#e3d2b0">Уклон: ${SVD[c][b.sv].u}</div>`:''}<div class="mut" style="margin-top:4px">Вещи: ${ps.map(x=>SLOT[x].toLowerCase()).join(', ')}</div><div style="margin-top:4px;${has>=3?'':'opacity:.6'}">3 вещи: ${bonTxt(B.h(T))}</div><div style="${has>=ps.length?'':'opacity:.6'}">Полный: ${bonTxt(B.f(T))}</div></div>`}
  const sn=sockN(k),gsec=sn?`<div class="isec"><b>Гнёзда для самоцветов: ${sn}</b>${Array.from({length:sn},(_,j)=>{const g=socks(k)[j];return `<div class="row" style="gap:8px;margin-top:4px">${g?`${gemIcon(g,20)}<span>${gemName(g)}, <b>${gemTxt(g)}</b></span>`:'<span class="mut">◇ пустое гнездо</span>'}</div>`}).join('')}<div class="mut" style="margin-top:4px;font-size:13px">Камни вставляет ювелир: Магазин → Ювелир.</div></div>`:'';
  const cmp=on?'':cmpEq(k),cst=own&&u<10&&b.s!=='t'&&k!=='rag'&&k!=='nw0'?upCost(k):0,canBuy=!own&&!b.q&&(b.cu||b.dia);
  const btn=[];
@@ -1547,7 +1569,7 @@ function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  const gd=i&&sockN(k)?`<i class="gdots">${Array.from({length:sockN(k)},(_,j)=>{const g=socks(k)[j];return `<b style="${g?`background:${GEM[g[0]].c}`:''}"></b>`}).join('')}</i>`:'';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i)+gd:`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.18.0 · тест',SWV='tz-v74';
+const VER='0.18.1 · тест',SWV='tz-v75';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
