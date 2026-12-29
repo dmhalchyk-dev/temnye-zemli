@@ -12,9 +12,9 @@ with sync_playwright() as p:
   pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
   pg.goto(f"file:///tmp/tz_bot_game_{sys.argv[1]}_{os.environ.get('TZ_SV','base')}.html",wait_until='domcontentloaded');pg.fill('#nm','Бот');pg.click('#start');pg.wait_for_timeout(300)
   # стартовое оружие класса: через интерфейс сумки/героя
-  pg.evaluate(f"()=>{{const b=document.querySelector('[data-eq={cls}w0]');if(b)b.click()}}")
+  pg.evaluate(f"()=>{{const b=document.querySelector('[data-eq={'guard' if cls=='apost' else cls}w0]');if(b)b.click()}}")
   pg.evaluate("()=>{const b=document.querySelector('#tutx');if(b)b.click()}")
-  pg.evaluate(f"()=>{{const b=document.querySelector('[data-go=hero]');b&&b.click();const e=document.querySelector('[data-eq={cls}w0]');e&&e.click();BOT('{cls}',{maxF}).then(r=>window.__R=r,e=>window.__R={{err:String(e.stack)}})}}")
+  pg.evaluate(f"()=>{{const b=document.querySelector('[data-go=hero]');b&&b.click();const e=document.querySelector('[data-eq={'guard' if cls=='apost' else cls}w0]');e&&e.click();BOT('{cls}',{maxF}).then(r=>window.__R=r,e=>window.__R={{err:String(e.stack)}})}}")
   import time;t=time.time();last=None
   while True:
     time.sleep(3);R=pg.evaluate("window.__R||null")

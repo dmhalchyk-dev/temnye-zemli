@@ -2,7 +2,7 @@ window.BOT=async function(cls,maxF){window.__bs={st:'start'};
  const tick=()=>new Promise(r=>requestAnimationFrame?setTimeout(r,0):r());
  const $q=s=>document.querySelector(s),clk=async s=>{const e=typeof s==='string'?$q(s):s;if(!e||e.disabled)return false;e.dispatchEvent(new MouseEvent('click',{bubbles:true}));await tick();return true};
  const go=async k=>{if(F)return;await clk(`[data-go=${k}]`)};
- const PLAN={berserk:['str','acc','vit'],rogue:['agi','acc','vit'],guard:['vit','str','acc'],apost:['vit','str','acc']}[cls];
+ const PLAN={berserk:['str','acc','vit'],rogue:['agi','acc','vit'],guard:['vit','str','acc'],apost:['str','vit','acc']}[cls];
  const TALI={berserk:0,rogue:2,guard:1,apost:1}[cls];
  const R={cls,lv:{},log:[],shards:[],dayFights:0,days:1,deadEnd:null};let tf=0,lastLv=0,pi=0,dunCd=0,step=0;
  const rec=()=>{const k=S.lv;if(!R.lv[k])R.lv[k]={fights:0,wins:0,loss:0,turns:0,cu0:S.cu,earn:0,spend:0,potUsed:0,rest:0,dun:0,dunClear:0,days0:R.days,boss:0,wb:0,ar:0};return R.lv[k]};
@@ -29,16 +29,17 @@ window.BOT=async function(cls,maxF){window.__bs={st:'start'};
  const spend=c=>{rec().spend+=c};
  async function shop(){await go('shop');if(!$q('[data-cat]'))return;await clk('[data-scl=all]');
   const reserve=60*3+20*S.lv;
-  for(const s of ['w','b','h','o','f','a']){if(s==='o'&&cls==='berserk')continue;
-   const cur=S.eq[s]&&I[S.eq[s]],ct=cur&&!cur.L?(cur.t??-1):cur&&cur.L?99:-1;
-   const c=ITEMS.filter(([k,i])=>i.s===s&&i.c===cls&&!i.L&&!i.dia&&i.lv<=S.lv&&(i.t??0)>ct&&!S.own.includes(k)&&i.cu<=S.cu-reserve&&!(window.__SV&&(i.t??0)>=6&&i.sv!==window.__SV&&ITEMS.some(([k2,j])=>j.sv===window.__SV&&j.s===s&&j.c===cls))).sort((a,b)=>(b[1].t??0)-(a[1].t??0)||((b[1].sv===window.__SV)-(a[1].sv===window.__SV)))[0];
+  const BC=cls==='apost'&&S.lv<5?'guard':cls;
+  for(const s of ['w','b','h','o','f','a','r']){if(s==='o'&&cls==='berserk')continue;
+   const cur=S.eq[s]&&I[S.eq[s]],ct=cur&&cur.c&&cur.c!==BC&&s!=='a'&&s!=='r'?-1:cur&&!cur.L?(cur.t??-1):cur&&cur.L?99:-1;
+   const c=ITEMS.filter(([k,i])=>i.s===s&&(i.c===BC||(s==='r'&&!i.c))&&!i.old&&!i.L&&!i.dia&&i.lv<=S.lv&&(i.t??0)>ct&&!S.own.includes(k)&&i.cu<=S.cu-reserve&&!(window.__SV&&(i.t??0)>=6&&i.sv!==window.__SV&&ITEMS.some(([k2,j])=>j.sv===window.__SV&&j.s===s&&j.c===cls))).sort((a,b)=>(b[1].t??0)-(a[1].t??0)||((b[1].sv===window.__SV)-(a[1].sv===window.__SV)))[0];
    if(c){await clk(`[data-cat=${s}]`);const c0=S.cu;if(await clk(`[data-buy=${c[0]}]`)){spend(c0-S.cu);R.log.push(`ур.${S.lv}: куплено ${c[1].n}`)}}}
   // легенды из осколков
   await clk('[data-cat=lg]');for(const b of [...document.querySelectorAll('[data-lcraft]')]){if(!b.disabled){await clk(b);R.log.push(`ур.${S.lv}: выкована легенда (осколки)`)}}
   await clk('[data-cat=p]');let g=0;while(S.pot<6&&S.cu>=60+reserve&&g++<10){const c0=S.cu;await clk('[data-buy=pot]');spend(c0-S.cu)}
   // самоцветы: соединить 3 → 1 и вставить лучшие камни (предпочтение — камень своей характеристики)
   if(window.__NOGEM!==1){await clk('[data-cat=gm]');for(const b of [...document.querySelectorAll('[data-gmj]')]){if(!b.disabled&&S.cu>reserve*3){const c0=S.cu;await clk(b);spend(c0-S.cu)}}
-   const pref={berserk:'r',rogue:'e',guard:'s',apost:'s'}[cls],sc=b=>{const g=b.dataset.gmi.split('|')[2];return +g[1]*10+(g[0]===pref?5:0)};
+   const pref={berserk:'r',rogue:'e',guard:'s',apost:'t'}[cls],sc=b=>{const g=b.dataset.gmi.split('|')[2];return +g[1]*10+(g[0]===pref?5:0)};
    let gg=0;while(gg++<12){const bs=[...document.querySelectorAll('[data-gmi]')].filter(b=>!b.disabled);if(!bs.length)break;bs.sort((a,b)=>sc(b)-sc(a));await clk(bs[0])}
    R.gemsIn=Object.values(S.sock||{}).flat().filter(Boolean).length}
   // заточка оружия
