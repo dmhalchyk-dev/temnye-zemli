@@ -171,7 +171,7 @@ input{font:16px Rubik,sans-serif;width:100%;min-height:48px;padding:10px 14px;bo
 .diff{display:grid;grid-template-columns:1fr auto;gap:1px 10px;font-size:14px;margin-top:6px}
 .diff .up{color:#7fe3a4}.diff .dn{color:#ff8f84}
 .doll{display:grid;grid-template-columns:72px 1fr 72px;gap:8px;align-items:center}
-.slots{display:grid;gap:8px}
+.slots{display:grid;gap:8px;align-content:center}
 .slot{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);text-align:center;background:none;border:0;padding:0;min-height:0}
 .slot .ico{width:58px;height:58px}.slot .ico svg{width:50px;height:50px}
 .slot .ico.empty{border-style:dashed;border-color:#2c4266;background:#0f192b}
@@ -804,7 +804,15 @@ const ACH0=[
  {id:'gm3',n:'Совершенство',d:'Получи совершенный камень',v:()=>Object.entries(S.gem||{}).filter(([k,n])=>k[1]==='3'&&n>0).length+Object.values(S.sock||{}).flat().filter(g=>g&&g[1]==='3').length,g:1,r:{dia:1}},
  {id:'sv1',n:'Свой путь',d:'Надень полный комплект с уклоном',v:()=>{const si=setInfo(S.eq),w=I[S.eq.w];return si&&!si.L&&w&&w.sv&&si.n>=si.need?1:0},g:1,r:{dia:1}},
  {id:'bs30',n:'Знаток чудищ',d:'Победи 30 разных видов врагов',v:()=>Object.keys(S.kills||{}).length,g:30,r:{dia:1}},
- {id:'hv10',n:'Бывалый странник',d:'Встреть 10 событий на охоте',v:()=>(S.st.hev||0),g:10,r:{big:1}}];
+ {id:'hv10',n:'Бывалый странник',d:'Встреть 10 событий на охоте',v:()=>(S.st.hev||0),g:10,r:{big:1}},
+ {id:'cl1',n:'Основатель',d:'Основай свой клан',v:()=>S.clan?1:0,g:1,r:{pot:3}},
+ {id:'cl3',n:'Хозяин долины',d:'Владей тремя землями одновременно',v:()=>Object.values(S.terr||{}).filter(t=>t.o==='me').length,g:3,r:{dia:2}},
+ {id:'tc10',n:'Завоеватель',d:'Захвати 10 земель',v:()=>(S.st.tcap||0),g:10,r:{dia:3}},
+ {id:'tw10',n:'Командный игрок',d:'Выиграй 10 командных боёв',v:()=>(S.st.tw||0),g:10,r:{big:1}},
+ {id:'tw3',n:'Тройка',d:'Выиграй 5 боёв 3 на 3',v:()=>(S.st.tw3||0),g:5,r:{dia:2}},
+ {id:'vz1',n:'Витязь',d:'Стань Витязем',v:()=>cc()==='apost'?1:0,g:1,r:{cu:5000}},
+ {id:'rg1',n:'Окольцованный',d:'Надень кольцо',v:()=>S.eq&&S.eq.r?1:0,g:1,r:{cu:1500}},
+ {id:'t8',n:'Восьмой ярус',d:'Надень вещь восьмого яруса',v:()=>Object.values(S.eq||{}).some(k=>k&&I[k]&&I[k].t===8)?1:0,g:1,r:{dia:3}}];
 const ACH=ACH0.map(a=>a.r&&a.r.cu?{...a,r:{...a.r,cu:Math.round(a.r.cu*.9)}}:a);
 const KEY='temnye_zemli_v5',MAXLV=15;
 let S=null,F=null,scr='city',msg='',scl=null,shopAll=false,cat='w',tryOn=null,resetArm=false,busy=false,uid=0;
@@ -1265,7 +1273,8 @@ const canSell=k=>{const i=I[k];return i&&!i.L&&!i.q&&i.cu>0&&!Object.values(S.eq
 const rank=r=>RANKS.reduce((a,[v,n])=>r>=v?n:a,'');
 const nextRank=r=>RANKS.find(([v])=>v>r);
 function mkBot(lv,cls1){const cls0=cls1==='apost'&&lv<5?['berserk','rogue','guard'][lv%3]:cls1,cls=cls0||pick(lv>=5?['berserk','rogue','guard','apost']:['berserk','rogue','guard']),tmax=Math.max(1,TL.reduce((a,l,t)=>lv>=l?t:a,0)),tier=()=>cl(tmax-(Math.random()<.45?1:0),cls==='apost'?3:1,5);
- const eq={w:cls+'w'+tier(),o:cls==='berserk'?null:cls+'o'+tier(),h:cls+'h'+tier(),b:cls+'b'+tier(),f:cls+'f'+tier(),a:lv>=7&&Math.random()<.5?{berserk:'a3b',rogue:'a3r',guard:'a3',apost:'a3a'}[cls]:lv>=4&&Math.random()<.6?{berserk:'a2',rogue:'aRs',guard:'aGs',apost:'aAs'}[cls]:null};
+ const eq={w:cls+'w'+tier(),o:cls==='berserk'?null:cls+'o'+tier(),h:cls+'h'+tier(),b:cls+'b'+tier(),f:cls+'f'+tier(),a:lv>=10&&Math.random()<.5?{berserk:'a6b',rogue:'a6r',guard:'a6g',apost:'a6a'}[cls]:lv>=7&&Math.random()<.5?{berserk:'a3b',rogue:'a3r',guard:'a3',apost:'a3a'}[cls]:lv>=4&&Math.random()<.6?{berserk:'a2',rogue:'aRs',guard:'aGs',apost:'aAs'}[cls]:null};
+ eq.r=lv>=10&&Math.random()<.5?'rg6'+cls[0]:Math.random()<.6?(['rg1','rg2','rg3','rg4','rg5','rg6','rg7'].filter(k=>I[k]&&I[k].lv<=lv).pop()||null):null;
  const H={lv,str:5,agi:5,acc:5,vit:5,eq,tal:[],perm:{},up:{}},fav={berserk:['str','vit'],rogue:['agi','acc'],guard:['vit','acc'],apost:['str','agi','acc','vit']}[cls];
  for(let i=0;i<3*(lv-1);i++)H[Math.random()<.7?pick(fav):pick(['str','agi','acc','vit'])]++;
  {const sc=Math.max(0,Math.floor((lv-4)*.6));['str','agi','acc','vit'].forEach(k=>H[k]+=2*sc)}
@@ -1714,7 +1723,7 @@ function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  const gd=i&&sockN(k)?`<i class="gdots">${Array.from({length:sockN(k)},(_,j)=>{const g=socks(k)[j];return `<b style="${g?`background:${GEM[g[0]].c}`:''}"></b>`}).join('')}</i>`:'';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i)+gd:`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.20.1 · тест',SWV='tz-v105';
+const VER='0.20.2 · тест',SWV='tz-v106';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1771,7 +1780,7 @@ function statCard(){const st=S.st||{},ar=S.ar||{},row=(n,v)=>`<div><span>${n}</s
  return `<div class="card"><h3 style="font-size:20px">Статистика</h3><div class="dl">${row('Мобов убито',(st.k||0)-(st.bs||0))}${row('Боссов убито',st.bs)}${row('Героев побеждено на арене',ar.w)}${row('Поражений на арене',ar.l)}${row('Смертей в бою',st.dth)}${row('Подземелий пройдено',st.dc)}${row('Ужасов недели повержено',st.wb)}${row('Критических ударов',st.cr)}${row('Заблокировано ударов',st.bl)}${row('Уворотов',st.dg)}${row('Самоцветов найдено',st.gems)}</div>${st.dth==null&&(st.k||0)>0?'<p class="mut" style="margin:8px 0 0">Смерти считаются с версии 0.14.2.</p>':''}</div>`}
 function hero(){const p=pst(),c=cc(),st=[['str','Сила','+1 к урону за 2 очка'],['agi','Ловкость','+2 уворота, +1 крит'],['acc','Точность','+2 точности'],['vit','Выносливость','+10 здоровья']],fx=fxList(fxSum(S.eq)),tn=TAL.some((r,ri)=>S.lv>=r.lv&&!S.tal[ri]),an=ACH.filter(x=>!S.ach[x.id]&&x.v()>=x.g).length;
  return `<div class="tabs htabs">${[['eq','Герой',S.pts?'●':''],['tal','Таланты',tn?'●':''],['more','Ещё',an?'●':'']].map(([k,n,b])=>`<button data-htab="${k}" class="${htab===k?'on':''}">${n}${b?` <i class="hdot">${b}</i>`:''}</button>`).join('')}</div>
- <div class="htab${htab==='eq'?' on':''}"><div class="card"><div class="doll"><div class="slots">${slotTile('h')}${slotTile('b')}${slotTile('f')}</div><div class="ped" style="height:230px">${fig(heroLook(S.eq))}</div><div class="slots">${slotTile('w')}${slotTile('o')}${slotTile('a')}${slotTile('r')}</div></div>
+ <div class="htab${htab==='eq'?' on':''}"><div class="card"><div class="doll"><div class="slots">${slotTile('h')}${slotTile('a')}${slotTile('b')}${slotTile('f')}</div><div class="ped" style="height:230px">${fig(heroLook(S.eq))}</div><div class="slots">${slotTile('w')}${slotTile('o')}${slotTile('r')}</div></div>
  <p class="mut" style="text-align:center;margin:8px 0 0">Нажми на вещь, чтобы посмотреть характеристики, снять или заточить</p>
  <div class="dl"><div><span>${si('dmg')}Урон</span><b>${p.mn}–${p.mx}</b></div><div><span>${si('hp')}Здоровье</span><b>${p.hp}</b></div><div><span>${si('ar')}Броня · −${Math.round(p.ar/3)}</span><b>${p.ar}</b></div><div><span>${si('bl')}Блок</span><b>${p.bl}</b></div>
  <div><span>${si('acc')}Точность</span><b>${p.acc}</b></div><div><span>${si('uv')}Уворот</span><b>${p.uv}</b></div><div><span>${si('kr')}Крит (сила ×${p.cm})</span><b>${p.kr}</b></div>${p.pen?`<div><span>${si('pen')}Пробой брони</span><b>${p.pen}</b></div>`:''}${p.akr?`<div><span>${si('akr')}Антикрит</span><b>${p.akr}</b></div>`:''}</div></div>
