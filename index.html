@@ -841,6 +841,7 @@ function load(){const ok=o=>o&&typeof o==='object'&&typeof o.lv==='number'&&o.eq
  for(const k of [KEY,KEY+'_bak',KEY+'_lv','temnye_zemli_v4','temnye_zemli_v4_bak']){try{const v=localStorage.getItem(k);if(!v)continue;const o=JSON.parse(v);if(ok(o)){S=o;src=k;break}}catch(e){}}
  if(!S)return;
  if(S.seenT&&Date.now()-S.seenT>3600e3&&!S.away)S.away={t:S.seenT};
+ if(S.sg){S.sg=null;S.hp=Math.max(S.hp,1);S.sgBroke=1}// v0.20.37: осада прервалась (перезагрузка/сбой) — сбрасываем, здоровье вернём ниже
  if(S.int!==undefined){S.acc=S.int;delete S.int}
  S.tal=Array.isArray(S.tal)?S.tal.map(k=>k&&I[k]?k:null):[];
  S.own=(Array.isArray(S.own)?S.own:[]).filter(k=>I[k]);
@@ -1389,7 +1390,7 @@ function sgAlly(){const m=S.clan?clHome():[];if(!m.length)return null;arInit();c
 function sgGo(){const sg=S.sg;startFight('siege',sg.loc,sgDef(sg.loc,sg.step));const a=sgAlly();if(a){const ah=sg.ah==null?a.hp:sg.ah;if(ah>0){F.tm={n:1,al:[{o:a,h:ah}],en:[],dead:[]};F.log.unshift(`<p><b class="g">${esc(a.n)} идёт на штурм вместе с тобой.</b></p>`);render()}}}
 function sgDef(k,step){arInit();const T=terr()[k],i=CLANS.findIndex(c=>c.id===T.o),mem=CLMEM[i]||CLMEM[0],id=mem[(hsh(k)+step)%mem.length],o=botObj(id);return {...o,sg:1,n:o.n+(step===SGN-1?' (командир)':''),hp:step===SGN-1?R0(o.hp*1.15):o.hp}}
 let clTab='me';
-function clan(){arInit();clanSim();clWeek();S.clan_seen=1;const T=terr(),now=Date.now(),mineN=Object.values(T).filter(t=>t.o==='me').length;
+function clan(){arInit();clanSim();clWeek();S.clan_seen=1;if(S.sgBroke){S.sgBroke=0;S.hp=maxHp();msg='Прошлая осада прервалась. Земля осталась за прежним кланом, здоровье восстановлено — можно осаждать снова.'}const T=terr(),now=Date.now(),mineN=Object.values(T).filter(t=>t.o==='me').length;
  let head;
  if(!S.clan){head=`<div class="card"><h3 style="font-size:20px">Свой клан</h3>${S.lv<6?'<p class="mut" style="margin:6px 0 0">Основать клан можно с 6 уровня.</p>':`<p class="mut" style="margin:6px 0 8px">Основатель клана созывает соратников, осаждает земли и собирает с них золото. Основание стоит ${money(20000,1)}.</p>
   <input id="clname" maxlength="22" placeholder="Название клана" value="${esc(S.clDraft||('Дружина '+S.name).slice(0,22))}"><div class="mut" style="margin:8px 0 4px">Герб</div><div class="clpick">${CLEM.map((n,i)=>`<button data-clem="${i}" class="${(S.clEm||0)===i?'on':''}" aria-label="${n}">${crest(CLCOL[S.clCo||0],i,26)}</button>`).join('')}</div><div class="mut" style="margin:8px 0 4px">Цвет</div><div class="clpick">${CLCOL.map((c,i)=>`<button data-clco="${i}" class="${(S.clCo||0)===i?'on':''}" style="background:${c}" aria-label="цвет ${i+1}"></button>`).join('')}</div>
@@ -1435,14 +1436,14 @@ function winTrn(){const t=trnState(),o=F.e,r=t.r,q=trnRw(r);S.exp+=o.xp;S.cu+=q.
 function loseTrn(){const t=trnState();t.out=1;S.hp=maxHp();histAdd({n:F.e.n,lv:F.e.lv,w:0,a:1,l:`турнир: ${TRN[t.r].toLowerCase()}`});F.end={w:0,arena:1,trn:1,t:'Выбыл из турнира',rw:[`Этап: ${TRN[t.r]}`,'Новый турнир — завтра','Здоровье восстановлено, ничего не потеряно']}}
 function trnStart(){const t=trnState();if(t.out||t.won)return;startFight('arena','arena',{...botObj(trnOpp(t.r)),trn:1});F.log.unshift(`<p><b class="g">Турнир дня · ${TRN[t.r]}.</b></p>`);render()}
 function teamCard(){if(S.lv<4)return `<div class="card"><h3 style="font-size:20px">Командный бой</h3><p class="mut" style="margin:6px 0 0">Откроется с 4 уровня: 2 на 2, а с 8 уровня — 3 на 3.</p></div>`;if(!tmOk())tmPick();const n=tmN(),A=S.tmo.a.map((x,j)=>tmAlly(x,j)),B=S.tmo.b.map(tmFoe),ln=o=>`<div class="tmr">${mobFace(o.lk)}<div class="sp"><b>${esc(o.n)}</b><div class="st2">${cname(o.cls)} · ${o.lv} ур. · здоровье ${o.hp}</div></div></div>`;
- return `<div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Командный бой</h3><span class="mut">побед ${S.st.tw||0}</span></div>${S.lv>=8?`<div class="seg" style="margin:8px 0"><button data-tmn="2" class="${n===2?'on':''}">2 на 2</button><button data-tmn="3" class="${n===3?'on':''}">3 на 3</button></div>`:''}<p class="mut" style="margin:4px 0 8px">Бей выбранную цель — союзники ударят её же; остальные враги бьют тебя или союзников. Цель можно сменить в любой момент. Соперники сыгранные, они крепче обычного. Рейтинг не меняется, награда — опыт и серебро за всех соперников.${S.lv<8?' С 8 уровня откроется бой 3 на 3.':''}</p>
+ return `<div class="card"><div class="row"><h3 style="font-size:20px" class="sp">Командный бой</h3><span class="mut">побед ${S.st.tw||0}</span></div>${S.lv>=8?`<div class="seg" style="margin:8px 0"><button data-tmn="2" class="${n===2?'on':''}">2 на 2</button><button data-tmn="3" class="${n===3?'on':''}">3 на 3</button></div>`:''}<p class="mut" style="margin:4px 0 8px">Противники сменяют друг друга каждый ход: перед тобой встаёт следующий. Союзники бьют того, кто перед тобой, остальные враги бьют тебя или союзников. Соперники сыгранные, они крепче обычного. Рейтинг не меняется, награда — опыт и серебро за всех соперников.${S.lv<8?' С 8 уровня откроется бой 3 на 3.':''}</p>
  <div class="tmg"><div><div class="mut">Твоя команда</div>${A.map(ln).join('')}</div><div><div class="mut">Соперники</div>${B.map(ln).join('')}</div></div>
  <div class="row" style="margin-top:8px"><button id="tmref">Другие</button><button class="pri sp" id="tmgo">В бой ${n} на ${n}</button></div></div>`}
 function tmStart(){if(!tmOk())tmPick();const A=S.tmo.a.map((x,j)=>tmAlly(x,j)),B=S.tmo.b.map(tmFoe);startFight('arena','arena',B[0]);F.tm={n:S.tmo.n,al:A.map(o=>({o,h:o.hp})),en:B.slice(1).map(o=>({o,h:o.hp,se:{bleed:0,poison:0,rip:0}})),dead:[]};F.log.unshift(`<p><b class="g">Командный бой ${S.tmo.n} на ${S.tmo.n}!</b> С тобой ${A.map(o=>esc(o.n)).join(' и ')}. Против вас ${B.map(o=>esc(o.n)).join(', ')}.</p>`);render()}
 function tmSwap(i){const T=F.tm,x=T.en[i];if(!x)return;const o=F.e,h=F.hp,se=F.st.e;F.e=x.o;F.hp=x.h;F.st.e=x.se||{bleed:0,poison:0,rip:0};T.en[i]={o,h,se};F.chg=null}
 const tmAlive=T=>T.en.findIndex(x=>x.h>0);
-function tmStrip(){const T=F.tm;if(!T)return '';const box=(o,h,cls,sw)=>`<${sw!=null?`button data-tmsw="${sw}" title="Сделать целью"`:'div'} class="tmb ${cls}${h<=0?' out':''}">${mobFace(o.lk)}<div class="sp"><div class="nm"><b>${esc(o.n)}</b></div>${hpbar(Math.max(0,h),o.hp)}${sw!=null?'<div class="tmh">⇄ сделать целью</div>':cls==='al'?`<div class="tmh">${h>0?'союзник':'выбыл'}</div>`:''}</div></${sw!=null?'button':'div'}>`;
- const al=T.al.map(x=>box(x.o,x.h,'al')).join(''),en=T.en.filter(x=>x.h>0).map(x=>box(x.o,x.h,'en',x.h>0&&F.hp>0&&!F.end?T.en.indexOf(x):null)).join('');
+function tmStrip(){const T=F.tm;if(!T)return '';const box=(o,h,cls,sw)=>`<${sw!=null?`button data-tmsw="${sw}" title="Сделать целью"`:'div'} class="tmb ${cls}${h<=0?' out':''}">${mobFace(o.lk)}<div class="sp"><div class="nm"><b>${esc(o.n)}</b></div>${hpbar(Math.max(0,h),o.hp)}${sw!=null?'<div class="tmh">⇄ сделать целью</div>':cls==='al'?`<div class="tmh">${h>0?'союзник':'выбыл'}</div>`:'<div class="tmh">выйдет следующим</div>'}</div></${sw!=null?'button':'div'}>`;
+ const al=T.al.map(x=>box(x.o,x.h,'al')).join(''),en=T.en.filter(x=>x.h>0).map(x=>box(x.o,x.h,'en',null)).join('');
  return `<div class="tmst${en?'':' one'}"><div class="tmc">${al}</div>${en?`<div class="tmc">${en}</div>`:''}</div>`}
 function tmTurn(e,me,out,note){const T=F.tm;
  T.al.forEach(x=>{if(x.h<=0||F.hp<=0)return;const z=pick(Z),r=strike(x.o,e,z,pick(Z),{}),nm=x.o.n.split(' ')[0];F.hp=Math.max(0,F.hp-r.d);note('e',r.d?'−'+r.d+' '+nm.toLowerCase():nm.toLowerCase()+': '+r.t,'ef');out+=r.d?`<span class="e">${esc(x.o.n)} бьёт ${esc(e.n)} в ${ZA[z]}: <b class="r">−${r.d}</b>.</span> `:`<span class="mut">${esc(x.o.n)} промахивается (${r.t}).</span> `});
@@ -1729,7 +1730,7 @@ function awayCard(){const a=S.away;if(!a)return '';const h=Math.floor((Date.now(
  if(S.wh!==today())it.push('колесо фортуны ждёт поворота');if(dlyReadyN())it.push('есть награды за поручения');if(qReadyN())it.push(`готово к сдаче заданий: ${qReadyN()}`);
  if(!it.length){S.away=null;return ''}
  return `<div class="card away"><div class="row"><b class="sp">Пока тебя не было${h>=24?` ${Math.floor(h/24)} дн.`:h?` ${h} ч`:''}</b><button id="awayok" class="exb">Понятно</button></div><ul>${it.map(x=>`<li>${x}</li>`).join('')}</ul>${S.clan?'<button data-go="clan" class="exb" style="margin-top:4px">К клану</button>':''}</div>`}
-function city(){const rest=20*S.lv;
+function city(){const rest=20*S.lv;if(S.sgBroke){S.sgBroke=0;S.hp=maxHp();msg='Прошлая осада прервалась. Земля осталась за прежним кланом, здоровье восстановлено — можно осаждать снова.'}
  return `${wheelPop()}${awayCard()}${wkend()?'<div class="card wkb"><b>Ярмарка выходного дня</b><div class="mut">Сегодня за победы над врагами на охоте +20% меди.</div></div>':''}${gemChoiceCard()}${S.opt&&S.opt.liteAsk===1&&!opt('lite')?`<div class="card liteask"><b>Телефону тяжело с анимациями?</b><p class="mut" style="margin:4px 0 8px">В бою кадры шли медленно. Лёгкая графика убирает толстый контур, частицы и дыхание фигур — бой станет плавнее. Включить можно и позже: Герой → Ещё → Анимация.</p><div class="bcol2"><button class="pri" id="liteon">Включить лёгкую графику</button><button id="liteno">Не надо</button></div></div>`:''}${townArt()}${(()=>{const l=(curLoc!=='forest'&&LOC.find(x=>x.id===curLoc&&S.lv>=x.lv))||[...LOC].reverse().find(x=>S.lv>=x.lv);return l?`<div class="hunt"><button class="pri" data-travel="${l.id}">⚔ Охота: ${l.n}</button><button data-go="map">Карта</button></div>`:''})()}${streakCard()}
  ${newbieCard()}
  ${(()=>{const d=dly(),n=d.l.filter(t=>t.ok).length,w=S.lv>=5&&S.wk!==wkey();return `<div class="card row" style="gap:10px"><div class="sp"><b>Поручения дня: ${n} из 3</b><div class="mut">${w?`Ужас недели ждёт: ${wbNow()[1]}.`:'Загляни во вкладку «Задания».'}</div></div><button data-go="quests">${dlyReadyN()?'Забрать':'Открыть'}</button></div>`})()}
@@ -1815,7 +1816,7 @@ function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  const gd=i&&sockN(k)?`<i class="gdots">${Array.from({length:sockN(k)},(_,j)=>{const g=socks(k)[j];return `<b style="${g?`background:${GEM[g[0]].c}`:''}"></b>`}).join('')}</i>`:'';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i)+gd:`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.20.36 · тест',SWV='tz-v140';
+const VER='0.20.37 · тест',SWV='tz-v141';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1895,7 +1896,7 @@ function hero(){const p=pst(),c=cc(),st=[['str','Сила','+1 к урону з�
  <div class="htab${htab==='tal'?' on':''}"><div class="card"><h3 style="font-size:20px">Таланты</h3><p class="mut" style="margin:6px 0 0">На 2, 4, 6, 8, 10, 12 и 14 уровне выбери один талант. Таланты работают с любым классом.</p><p style="margin:6px 0 0;font-size:15px">Ранг талантов: <b style="color:var(--acc)">${RIM[talR()]}</b>${talR()?` · бонусы ×${talM().toFixed(1).replace('.',',')}`:''}. ${S.lv<15?`На ${(talR()+1)*5} уровне все таланты станут сильнее.`:'Это высший ранг.'}</p>
  ${TAL.map((r,ri)=>{const ch=S.tal[ri],lock=S.lv<r.lv;return `<div class="trow${!lock&&!ch?' new':''}"><div class="mut">${r.lv} уровень${lock?' · закрыто':ch?'':' · <b style="color:var(--acc)">выбери</b>'}</div><div class="tg">${r.o.filter(([id])=>!I[id].c||cc()===I[id].c||ch===id).map(([id,n])=>`<button data-tal="${ri}:${id}" class="${ch===id?'on':''}" ${lock||ch?'disabled':''}><b>${n}</b>${I[id].c&&cc()!==I[id].c?'<span class="st2 vtl">Действует, только пока ты Витязь</span>':''}${statTxt(talI(id))}${I[id].d?`<span class="st2">${I[id].d}</span>`:''}</button>`).join('')}</div></div>`}).join('')}
  ${tals().length?`<div class="row" style="margin-top:10px"><span class="mut sp">Сбросить все таланты</span><button id="tres" ${S.cu<S.lv*200?'disabled':''}>${money(S.lv*200,1)}</button></div>`:''}</div></div>
- <div class="htab${htab==='more'?' on':''}">${histCard()}${statCard()}
+ <div class="htab${htab==='more'?' on':''}"><div class="card row" style="gap:10px"><div class="sp"><b>Версия ${VER}</b><div class="mut">Если вышли улучшения — обнови игру, прогресс сохранится.</div></div><button class="pri" id="updnow">Обновить игру</button></div>${histCard()}${statCard()}
  ${achCard()}
  ${settingsCard()}
  <div class="card"><div class="row"><span class="mut sp">Начать заново: прогресс удалится</span><button id="reset">${resetArm?'Точно удалить?':'Сбросить'}</button></div></div></div>`}
@@ -1935,7 +1936,6 @@ const mcI=()=>{if(F&&F.mc===undefined){const m=EMEC[F.id]||(F.e.wk?EMEC[wbNow()[
 let autoF=false,autoKeep=false;
 // автобой: блок туда, куда враг готовит сокрушительный удар, иначе наугад; против боссов не повторять прошлую зону удара; зелье при трети здоровья
 function autoStep(){if(!autoF)return;if(!F||F.end){autoF=false;return}if(busy){setTimeout(autoStep,120);return}
- if(F.tm){const T=F.tm;let bi=-1,bh=F.hp*.6;T.en.forEach((y,i)=>{if(y.h>0&&y.h<bh){bh=y.h;bi=i}});if(bi>=0)tmSwap(bi)}
  const c=cc(),mh=maxHp();F.blk=F.chg||pick(Z);F.atk=pick(F.e.boss&&F.last?Z.filter(z=>z!==F.last):Z);
  const m=S.hp<mh*.3&&(S.pot||S.big)?'pot':F.ult>=100&&CL[c].ul?'ult':!F.cd&&CL[c].sk?'skill':'hit';
  turn(m);setTimeout(autoStep,300)}
@@ -2022,6 +2022,7 @@ function turn(mode){mcI();const e=F.e,c=cc(),me=pst(),pf=fxSum(S.eq),ef=e.fx||{}
  F.log.unshift(out+'</p>');F.turn++;if(F.cd)F.cd--;if(F.sim)F.sim--;F.ult=cl(F.ult+gain,0,100);
  if(e.boss&&F.hp>0&&S.hp>0&&!F.chg&&F.turn%4===3){F.chg=pick(Z);F.log.unshift(`<p><b class="r">${e.n} готовит сокрушительный удар в ${ZA[F.chg]}!</b> Удар ×1.7: закрой эту зону блоком, оглуши врага или выпей зелье.</p>`);evs.push({kind:'chg'})}
  if(F.hp<=0&&F.tm&&tmAlive(F.tm)>=0&&S.hp>0){const T=F.tm,dead=F.e,ai=tmAlive(T);tmSwap(ai);T.dead.push(dead);T.en.splice(ai,1);F.log.unshift(`<p><b class="g">${esc(dead.n)} повержен!</b> Остался ${esc(F.e.n)}.</p>`);evs.push({kind:'fx',side:'e',txt:'новая цель',cls:'ef',php:S.hp,ehp:F.hp})}
+ if(F.tm&&F.tm.en.length&&F.hp>0&&S.hp>0){const T=F.tm,ai=tmAlive(T);if(ai>=0){tmSwap(ai);T.en.push(T.en.splice(ai,1)[0]);F.log.unshift(`<p><span class="mut">Против тебя выходит ${esc(F.e.n)}.</span></p>`)}}// v0.20.37: в командном бою противники сменяют друг друга каждый ход
  if(F.hp<=0)(F.e.trn?winTrn():F.e.cb?winCB():F.e.sg?winSiege():F.tm?winTeam():F.e.bot?winArena():win());else if(S.hp<=0)(F.e.trn?loseTrn():F.e.cb?loseCB():F.e.sg?loseSiege():F.tm?loseTeam():F.e.bot?loseArena():lose());
  save();play(evs,render)}
 // v0.20.32: ярмарка выходного дня — в субботу и воскресенье +20% меди за победы над врагами
@@ -2330,7 +2331,7 @@ document.addEventListener('click',ev=>{
  if(d.htab){htab=d.htab;render();window.scrollTo(0,0);return}
  if(t.id==='liteon'||t.id==='liteno'){S.opt=S.opt||{};S.opt.liteAsk=2;if(t.id==='liteon'){S.opt.lite=1;msg='Лёгкая графика включена.'}syncRM();save();render();return}
  if(d.tryset){const [c,t,v]=d.tryset.split('|'),id=c+t+v;if(trySet&&trySet.id===id)trySet=null;else{const ks=SETP[c].map(sl=>c+sl+t+v).filter(k=>I[k]);trySet={id,ks,n:setName(c,0,+t,v||0)};tryOn=null}render();window.scrollTo(0,0);return}
- if(d.siege){const l=LOC.find(x=>x.id===d.siege),T=terr()[d.siege];if(!S.clan||!l||S.lv<l.lv||T.o==='me')return;if(S.hp<maxHp()*.6){msg='Перед осадой подлечись: нужно хотя бы 60% здоровья (выпей зелье в сумке).';render();return}S.sg={loc:l.id,step:0,ai:R(0,9)};clTab='land';sgGo();window.scrollTo(0,0);return}
+ if(d.siege){const l=LOC.find(x=>x.id===d.siege),T=terr()[d.siege];if(!S.clan||!l||S.lv<l.lv||T.o==='me')return;S.hp=maxHp();S.sg={loc:l.id,step:0,ai:R(0,9)};clTab='land';sgGo();window.scrollTo(0,0);return}
  if(d.clem!==undefined){S.clDraft=($('#clname')||{}).value||S.clDraft;S.clEm=+d.clem;render();return}
  if(d.clco!==undefined){S.clDraft=($('#clname')||{}).value||S.clDraft;S.clCo=+d.clco;render();return}
  if(t.id==='clmake'){const nm=(($('#clname')||{}).value||'').trim().slice(0,22);if(!nm){msg='Придумай название клана.';render();return}if(S.lv>=6&&S.cu>=20000&&!S.clan){S.cu-=20000;S.clan={n:nm,c:S.clCo||0,em:S.clEm||0,mem:[],cash:0,t:Date.now()};S.clT=S.clT||Date.now();clLog(`Основан клан «${nm}»`);msg=`Клан «${esc(nm)}» основан! Позови соратников и осади первую землю.`;sfx('lvl')}save();render();return}
