@@ -1779,7 +1779,7 @@ function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  const gd=i&&sockN(k)?`<i class="gdots">${Array.from({length:sockN(k)},(_,j)=>{const g=socks(k)[j];return `<b style="${g?`background:${GEM[g[0]].c}`:''}"></b>`}).join('')}</i>`:'';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i)+gd:`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.20.22 · тест',SWV='tz-v126';
+const VER='0.20.23 · тест',SWV='tz-v127';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -1810,7 +1810,7 @@ function copyTx(t){try{navigator.clipboard.writeText(t).then(()=>{codeMsg='Ск�
 const STRK=[{pot:1},{cu:90},{pot:2},{cu:225},{big:1},{cu:360},{dia:1}];
 function streakTick(){const td=today();S.strk=S.strk||{d:'',n:0,ok:1};if(S.strk.d===td)return;const y=new Date();y.setDate(y.getDate()-1);const yd=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;S.strk.n=S.strk.d===yd?S.strk.n+1:1;S.strk.d=td;S.strk.ok=0;save()}
 const strkRw=()=>{const r=STRK[(S.strk.n-1)%7],o={...r};if(o.cu)o.cu=o.cu*S.lv*S.lv;return o};
-function remind(){const a=[],d=dly();if(d.l.every(t=>t.ok)&&!d.bn)a.push(['Сундук дня ждёт тебя','quests']);if(S.lv>=5&&S.wk!==wkey())a.push([`Ужас недели не повержен: ${wbNow()[1]}`,'quests']);
+function remind(){const a=[],d=dly();if(d.l.every(t=>t.ok)&&!d.bn)a.push(['Сундук дня ждёт тебя','quests']);if(S.lv>=5&&S.wk!==wkey())a.push([`Ужас недели не повержен: ${wbNow()[1]}`,'quests']);if(S.lv>=5){const t=trnState();if(!t.out&&!t.won)a.push([t.r?`Турнир дня: впереди ${TRN[t.r].toLowerCase()}`:'Турнир дня на арене ждёт','arena','at:team'])}if(S.clan&&S.clan.bk!==wkey()&&clHome().length)a.push(['Враг клана недели не повержен','clan','ct:me']);
  const dl=((8-new Date().getDay())%7)||7;if(dl<=1&&S.ar)a.push(['Сезон арены заканчивается сегодня','arena']);const ach=ACH.filter(x=>!S.ach[x.id]&&x.v()>=x.g).length;if(ach)a.push([`Награды за достижения: ${ach}`,'hero','ht:more']);const q=qReadyN();if(q)a.push([`Готово к сдаче заданий: ${q}`,'quests']);if(S.pts)a.push([`Свободные очки характеристик: ${S.pts}`,'hero','ht:eq']);{if(S.clan){clanSim();clWeek();const c=(S.clan.cash||0)+Object.keys(S.terr||{}).reduce((a,k)=>a+clCash(k),0);if(S.clLost)a.push([`Кланы отбили у тебя земель: ${S.clLost}`,'clan']);else if(S.clan.ex&&Object.values(S.clan.ex).some(x=>Date.now()>=x.e))a.push(['Соратники вернулись из похода','clan']);else if(c>=S.lv*S.lv*40)a.push([`Казна клана: ${stripT(money(c,1))}`,'clan'])}}{const bn=Object.keys(S.kills||{}).filter(id=>EN[id]&&bstReady(id)).length;if(bn)a.push([`Бестиарий: наград ждёт ${bn}`,'quests','qt:bst'])}{const gh=Object.values(S.gem||{}).some(v=>v>0),emp=['w','h','b','r'].some(sl=>{const k=S.eq[sl];if(!k)return false;const n=sockN(k),sk=socks(k);for(let j=0;j<n;j++)if(!sk[j])return true;return false});if(gh&&emp)a.push(['Есть самоцветы и пустые гнёзда: загляни к ювелиру','shop','gm'])}if(S.lv>=3&&(!S.svT||Date.now()-S.svT>7*864e5))a.push(['Сохрани код героя: без него прогресс пропадёт вместе с данными браузера','hero','ht:more']);
  try{if(navigator.setAppBadge){const n=a.length+(S.strk&&!S.strk.ok?1:0);n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}return a}
 function streakCard(){streakTick();const k=S.strk,rem=remind(),day=(k.n-1)%7;
@@ -2309,7 +2309,7 @@ document.addEventListener('click',ev=>{
  if(d.tmsw!==undefined&&F&&F.tm&&!F.end){const y=F.tm.en[+d.tmsw];if(y&&y.h>0){tmSwap(+d.tmsw);render()}return}
  if(d.tmn){S.tmn=+d.tmn;tmPick();save();render();return}
  if(t.id==='shopall'){shopAll=true;render();return}
- if(d.go){scr=d.go;resetArm=false;infoK=null;if(d.gocat){if(d.gocat.startsWith('ht:'))htab=d.gocat.slice(3);else if(d.gocat.startsWith('qt:'))qTab=d.gocat.slice(3);else cat=d.gocat}bagArm=false;tryOn=null;trySet=null;render();window.scrollTo(0,0);return}
+ if(d.go){scr=d.go;resetArm=false;infoK=null;if(d.gocat){if(d.gocat.startsWith('ht:'))htab=d.gocat.slice(3);else if(d.gocat.startsWith('qt:'))qTab=d.gocat.slice(3);else if(d.gocat.startsWith('at:'))arTab=d.gocat.slice(3);else if(d.gocat.startsWith('ct:'))clTab=d.gocat.slice(3);else cat=d.gocat}bagArm=false;tryOn=null;trySet=null;render();window.scrollTo(0,0);return}
  if(t.id==='spin'){spin();return}
  if(t.id==='whok'){wheelWin=null;render();return}
  if(t.id==='arref'){S.ar.opp=null;save();render();return}
