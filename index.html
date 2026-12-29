@@ -1816,7 +1816,7 @@ function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  const gd=i&&sockN(k)?`<i class="gdots">${Array.from({length:sockN(k)},(_,j)=>{const g=socks(k)[j];return `<b style="${g?`background:${GEM[g[0]].c}`:''}"></b>`}).join('')}</i>`:'';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i)+gd:`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.20.37 · тест',SWV='tz-v141';
+const VER='0.20.38 · тест',SWV='tz-v142';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
@@ -2284,8 +2284,10 @@ async function ultFx(v,ps){const c=CL[v.c],ar=$('#arena');if(!ar)return;sfx('ult
  burst(ps,'chest',c.uc,22,1);shock(ps,c.uc);auraFx(ps,v.c);
  if(v.d){pop(ps,'chest','+'+v.d,'heal');setBar(ps,v.hp,v.max)}
  await sleep(RM?200:850)}
-async function play(evs,after){busy=true;PLAYN++;liteProbe();document.querySelectorAll('.acts button,.zb button,#flee,#ult').forEach(b=>b.disabled=true);
+setInterval(()=>{try{if(busy&&F&&window.__pb&&Date.now()-window.__pb>15000){busy=false;PLAYN=0;window.__pb=0;render()}}catch(e){}},3000);// сторож: зависшая анимация больше 15 с — разблокируем бой
+async function play(evs,after){busy=true;PLAYN++;window.__pb=Date.now();liteProbe();document.querySelectorAll('.acts button,.zb button,#flee,#ult').forEach(b=>b.disabled=true);
  const ps=$('#me'),es=$('#foe');
+ try{// v0.20.38: сбой анимации не должен останавливать бой
  for(const v of evs){if(!F)break;
   if(v.kind==='ult'){await ultFx(v,ps);continue}
   if(v.kind==='chg'){sfx('warn');A(es.querySelector('svg'),[{filter:'none'},{filter:'drop-shadow(0 0 14px #ff3b2a) brightness(1.25)'},{filter:'none'}],{duration:900});pop(es,'head','ГОТОВИТ УДАР','dmg');await sleep(RM?150:700);continue}
@@ -2294,7 +2296,8 @@ async function play(evs,after){busy=true;PLAYN++;liteProbe();document.querySelec
   await attack(v,v.p?ps:es,v.p?es:ps);await sleep(RM?120:220)}
  if(!F){busy=false;PLAYN--;return}
  if(F.hp<=0){victory(ps);await die(es);await sleep(RM?50:350)}else if(S.hp<=0){victory(es);await die(ps);await sleep(RM?50:350)}
- busy=false;PLAYN--;after()}
+ }catch(e){try{console.error('anim',e)}catch(_){}}
+ busy=false;PLAYN--;if(F||after)after()}
 
 /* ================= СОБЫТИЯ ================= */
 function wear(k){const i=I[k];
