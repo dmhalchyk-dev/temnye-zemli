@@ -529,6 +529,11 @@ Object.entries(T8).forEach(([c,d])=>['w','o','h','b','f'].forEach(sl=>{const b=I
 // v0.20: кольца — новая ячейка: простые с 2 уровня и классовые с 10 и 14
 [['Медное кольцо',2,800,{acc:1,vit:1},'#b87333',0],['Серебряное кольцо',5,5000,{str:1,agi:1},'#c3cad2',0],['Кольцо с гранатом',7,15000,{str:2,vit:1,kr:2},'#d9b45a','#b8302a'],['Кольцо с изумрудом',9,30000,{agi:2,uv:3},'#d9b45a','#3fae7a'],['Кольцо с сапфиром',11,60000,{acc:3,vit:2},'#e0e4ea','#3a6ad8'],['Перстень с рубином',13,120000,{str:3,kr:4,fx:[['vamp',2]]},'#ffd36a','#e8302a'],['Перстень звёзд',15,240000,{str:2,agi:2,acc:2,vit:2,fx:[['second',40]]},'#f0f4ff','#7fe8ff']].forEach(([n,lv,cu,st,m,c],i)=>add('rg'+(i+1),{n,s:'r',t:i+1,lv,cu,...st,lk:{m,c,g:i>=5?c:0}}));
 [['berserk','Кольцо ярла','Перстень бури',{str:3,fx:[['rage',1]]},{str:4,vit:2,fx:[['bleed',5]]},'#8a3a2a','#7fd8ff'],['rogue','Кольцо ночи','Перстень безлуния',{uv:5,kr:3},{uv:7,kr:5,fx:[['poison',1]]},'#3a3a5a','#c8a0ff'],['guard','Кольцо стража','Перстень бастиона',{bl:6,ar:4},{bl:9,ar:6,fx:[['thorns',4]]},'#9aa3ad','#ffe28a'],['apost','Кольцо витязя','Перстень богатыря',{acc:3,kr:2,ar:3},{acc:4,kr:3,ar:4,vit:2},'#d9b45a','#ffcf6a']].forEach(([c,n1,n2,s1,s2,m,g])=>{add('rg6'+c[0],{n:n1,s:'r',c,t:6,lv:10,cu:70000,...s1,lk:{m,c:g}});add('rg8'+c[0],{n:n2,s:'r',c,t:7,lv:14,cu:180000,...s2,lk:{m,c:g,g}})});
+// v0.20.11: легендарные кольца — куются в кузне легенд
+add('rgLb',{n:'Кольцо ярости предков',s:'r',c:'berserk',L:1,lv:6,dia:6,str:4,vit:2,fx:[['rage',1]],lk:{m:'#2a1a1a',c:'#ff3b2a',g:'#ff3b2a'}});
+add('rgLr',{n:'Кольцо сумеречного шага',s:'r',c:'rogue',L:1,lv:6,dia:6,uv:8,kr:6,lk:{m:'#1b1430',c:'#b06bff',g:'#b06bff'}});
+add('rgLg',{n:'Кольцо нерушимой клятвы',s:'r',c:'guard',L:1,lv:6,dia:6,ar:8,bl:10,acc:3,lk:{m:'#f4efe2',c:'#ffcf4a',g:'#ffe28a'}});
+add('rgLa',{n:'Кольцо Святогора',s:'r',c:'apost',L:1,lv:6,dia:6,acc:5,kr:4,ar:5,vit:2,lk:{m:'#e0b040',c:'#fff4c0',g:'#ffe08a'}});
 // v0.20: амулеты 10 и 15 уровня для каждого класса
 add('a6b',{n:'Клык бури',s:'a',c:'berserk',t:6,lv:10,cu:60000,str:3,vit:2,fx:[['rage',1],['vamp',2]],lk:{c:'#7fa8d8'}});
 add('a6r',{n:'Перо ночной совы',s:'a',c:'rogue',t:6,lv:10,cu:60000,uv:6,kr:5,fx:[['poison',1]],lk:{c:'#8a6ad8'}});
@@ -1617,7 +1622,7 @@ function jeweler(){setTimeout(()=>{gemNew=''},1500);const G=S.gem||{},ids=Object
    :`<div class="gsk"><span class="mut">Пустое гнездо</span><div class="gpk">${have.length?have.map(h=>`<button data-gmi="${k}|${j}|${h}" aria-label="Вставить: ${gemName(h)}">${gemIcon(h,22)}<small>${gemTxt(h)}</small></button>`).join(''):'<span class="mut" style="font-size:13px">нет камней в мешочке</span>'}</div></div>`}).join('')}</div></div>`}).join('');
  return `<div class="jsec"><h3 style="font-size:19px">Ювелир</h3><p class="mut" style="margin:6px 0 0">Вставь самоцвет в гнездо надетой вещи: пока вещь на тебе, камень даёт очки характеристики. Рубин — сила, изумруд — ловкость, сапфир — выносливость, топаз — точность. Если снять или продать вещь, камни не пропадут: в снятой вещи они ждут, а при продаже возвращаются в мешочек. Три одинаковых камня соединяются в один камень следующей ступени.</p></div>
  <div class="jsec"><h3 style="font-size:18px">Мешочек</h3>${pouch}</div><div class="jsec"><h3 style="font-size:18px">Надетые вещи</h3>${items||'<p class="mut" style="margin:6px 0 0">Надень оружие, шлем или доспех.</p>'}</div>`}
-function legForge(){const ks=Object.entries(I).filter(([k,i])=>i.L&&['w','o','h','b','f'].includes(i.s)).map(([k])=>k).sort((a,b)=>(I[a].c||'').localeCompare(I[b].c||'')||'wohbf'.indexOf(I[a].s)-'wohbf'.indexOf(I[b].s));
+function legForge(){const ks=Object.entries(I).filter(([k,i])=>i.L&&['w','o','h','b','f','r'].includes(i.s)).map(([k])=>k).sort((a,b)=>(I[a].c||'').localeCompare(I[b].c||'')||'wohbfr'.indexOf(I[a].s)-'wohbfr'.indexOf(I[b].s));
  return `<div class="card"><div class="row"><div class="sp"><h3 style="font-size:20px;color:#d9c2ff">Кузня легенд</h3><div class="mut">Осколков легенды: <b style="color:#d9c2ff">${S.lsh||0}</b></div></div></div>
  <p class="mut" style="margin:8px 0 0">Легендарную вещь можно купить за алмазы или выковать из осколков. Осколки дают: ужас недели (3), боссы Пустошей и Шпиля, сундуки подземелий с 11 уровня, сезоны арены и ранги славы.</p></div>
  <div class="card">${ks.map(k=>{const i=I[k],own=S.own.includes(k)||Object.values(S.eq).includes(k),c=lshCost(k),lo=S.lv<i.lv;return `<div class="it">${icb(k,i)}<div class="sp"><b>${iname(i)}</b>${statTxt(i)}${setTag(k)}</div><div class="bcol">${own?'<span class="mut">есть</span>':`<button data-lcraft="${k}" ${(S.lsh||0)>=c&&!lo?'':'disabled'}>Выковать · ${c}</button>`}</div></div>`}).join('')}</div>`}
@@ -1733,7 +1738,7 @@ function slotTile(s){const k=S.eq[s],i=k&&upI(k),dis=s==='o'&&S.eq.w&&I[S.eq.w].
  if(dis&&!i){const wk=S.eq.w,wi=upI(wk);return `<button class="slot two" data-info="${wk}" title="Левая рука занята двуручным оружием">${itemIcon(wi)}<b class="tw2">2 руки</b><span>${wi.n}</span></button>`}
  const gd=i&&sockN(k)?`<i class="gdots">${Array.from({length:sockN(k)},(_,j)=>{const g=socks(k)[j];return `<b style="${g?`background:${GEM[g[0]].c}`:''}"></b>`}).join('')}</i>`:'';
  return `<button class="slot" ${i?`data-info="${k}"`:''} title="${SLOT[s]}">${i?itemIcon(i)+gd:`<div class="ico empty"></div>`}<span>${i?i.n+(i.u?' +'+i.u:''):(dis?'двуручное':SLOT[s])}</span></button>`}
-const VER='0.20.10 · тест',SWV='tz-v114';
+const VER='0.20.11 · тест',SWV='tz-v115';
 const CANUPD=window.top===window&&/^https?:/.test(location.protocol);
 function hardUpd(){const go=()=>location.replace(location.pathname+'?u='+Date.now());const jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))))}catch(e){}try{if(window.caches)jobs.push(caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))))}catch(e){}Promise.all(jobs).then(go,go);setTimeout(go,2500)}
 const respCost=()=>S.respN?S.lv*1500:0;
