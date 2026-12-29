@@ -23,7 +23,7 @@ window.BOT=async function(cls,maxF){window.__bs={st:'start'};
   return w}
  async function finish(){if(!F)return;let g=0;while(F&&!$q('#done')&&!$q('#dgnext')&&g++<400)await tick();if($q('#done'))await clk('#done');else if($q('#dgquit')){}}
  async function stats(){if(!S.pts)return;await go('hero');let g=0;while(S.pts&&g++<60){await clk(`[data-up=${PLAN[pi%3]}]`);pi++}}
- async function talents(){if(!TAL.some((t,i)=>S.lv>=t.lv&&!S.tal[i]))return;await go('hero');TAL.forEach(()=>0);for(let i=0;i<TAL.length;i++)if(S.lv>=TAL[i].lv&&!S.tal[i]){const o=TAL[i].o[TALI]||TAL[i].o[0];await clk(`[data-tal="${i}:${o[0]}"]`)}}
+ async function talents(){if(!TAL.some((t,i)=>S.lv>=t.lv&&!S.tal[i]))return;await go('hero');TAL.forEach(()=>0);for(let i=0;i<TAL.length;i++)if(S.lv>=TAL[i].lv&&!S.tal[i]){const o=(cls==='apost'&&S.lv>=5&&TAL[i].o[3])||TAL[i].o[TALI]||TAL[i].o[0];await clk(`[data-tal="${i}:${o[0]}"]`)}}
  async function quests(){await go('quests');for(const tab of [...document.querySelectorAll('[data-qtab]')].map(b=>b.dataset.qtab).concat([null])){if(tab)await clk(`[data-qtab=${tab}]`);
    let g=0;while(g++<10){const b=[...document.querySelectorAll('button')].find(b=>!b.disabled&&(/Сдать задание|Принять дар|Забрать/.test(b.textContent)||b.dataset.dly!==undefined||b.dataset.dlyb||b.dataset.ach||b.dataset.hq==='acc'));if(!b)break;const X0=tx(),c0=S.cu,x0=S.exp,l0=S.lv,t=b.textContent.trim().slice(0,30)+'|'+JSON.stringify(b.dataset);await clk(b);rec().earn+=Math.max(0,S.cu-c0);XP(b.dataset.dly!==undefined||b.dataset.dlyb?'daily':'quest',tx()-X0);R.qlog=R.qlog||[];R.qlog.push([l0,t,S.lv>l0?'LVUP':S.exp-x0,S.cu-c0])}}}
  const spend=c=>{rec().spend+=c};
